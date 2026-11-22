@@ -1,0 +1,68 @@
+designators,description,manufacturer_part,lcsc_part,qty_per_board,link
+,PCB GMZ-04,,,1,https://jlcpcb.com/
+CON1,M.2 Connector,1-2199119-5,,1,https://www.digikey.com/en/products/detail/te-connectivity-amp-connectors/1-2199119-5/4208910
+TI1,Threaded insert,SMT / Solderable Standoff Nuts - M3 x 3mm - 10 pack,,1,https://www.adafruit.com/product/4207
+,M.2 calculation Unit,,,1,https://jlcpcb.com/
+U1,USB-C,TYPEC-304-BCP16,C720629,1,https://lcsc.com/product-detail/USB-Connectors_XUNPU-TYPEC-304-BCP16_C720629.html
+F1,Fuse,TLC-NSMD100,C261954,1,https://lcsc.com/product-detail/PTC-Resettable-Fuses_TLC-Electronic-TLC-NSMD100_C261954.html
+"R1, R2",Resistor 5.1K,RC0603JR-075K1L,C14677,2,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_YAGEO-RC0603JR-075K1L_C14677.html
+CON2,Connector BAT,B2B-XH-AM(LF)(SN),C161869,1,https://lcsc.com/product-detail/Wire-To-Board-Wire-To-Wire-Connector_JST-Sales-America-B2B-XH-AM-LF-SN_C161869.html
+"R3, R16, R25, R26, R35, R36",Resistor 100K,0603WAJ0104T5E,C15458,6,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_UNI-ROYAL-Uniroyal-Elec-0603WAJ0104T5E_C15458.html
+"LED1, LED2, LED3, LED4, LED5",LED green,ORH-G36G,C205443,5,https://lcsc.com/product-detail/Light-Emitting-Diodes-LED_Orient-ORH-G36G_C205443.html
+"R4, R8, R41, R18, R19, R20, R21, R39",Resistor 1K,RS-03K1001FT,C115325,8,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_FH-Guangdong-Fenghua-Advanced-Tech-RS-03K1001FT_C115325.html
+"C1, C2, C20",Capacitor 4.7uF,CL10A475MP8NNNC,C307473,3,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Samsung-Electro-Mechanics-CL10A475MP8NNNC_C307473.html
+"R5, R6, R7",Resistor 2.2K,WR06X222JTL,C163873,3,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_Walsin-Tech-Corp-WR06X222JTL_C163873.html
+IC1,BATT CHARGING IC,MCP73831T-2ACI/OT,C424093,1,https://lcsc.com/product-detail/PMIC-Battery-Management_Microchip-Tech-MCP73831T-2ACI-OT_C424093.html
+IC2,3.3V Linear regulator,LD2985BM33R,C222396,1,https://lcsc.com/product-detail/Dropout-Regulators-LDO_STMicroelectronics-LD2985BM33R_C222396.html
+"C3, C4, C5, C8, C10, C12",Capacitor 1uF,CL10A105KP8NNNC,C26413,6,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Samsung-Electro-Mechanics-CL10A105KP8NNNC_C26413.html
+C6,Capacitor 2.2nF,CC0603KRX7R6BB222,C519416,1,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_YAGEO-CC0603KRX7R6BB222_C519416.html
+IC3,MPU-6050,MPU-6050,C24112,1,https://lcsc.com/product-detail/Attitude-Sensors_TDK-InvenSense-MPU-6050_C24112.html
+"C7, C14",Capacitor 10uF Tantalum,TC212A106K016Y,C108529,2,https://lcsc.com/product-detail/Tantalum-Capacitors_Sunlord-TC212A106K016Y_C108529.html
+R9,Resistor 4.7K,RC0603JR-074K7L,C105428,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_4-7KR-4K7-5_C105428.html
+C9,Capacitor 100nF,CL10B104KB8NNNC,C1591,1,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Samsung-Electro-Mechanics-CL10B104KB8NNNC_C1591.html
+SD1,Micro SD Slot,HYC77-TF09-200,C341092,1,https://lcsc.com/product-detail/Card-Sockets-Connectors_HOAUC-HYC77-TF09-200_C341092.html
+,Micro SD 8GB,LCSDM-D1P01-8G,C427554,1,https://lcsc.com/product-detail/Memory-Card-Hard-Disk-USB-Disk_Lexar-LCSDM-D1P01-8G_C427554.html
+IC4,3.3V Linear regulator,AMS1117-3.3,C347222,1,https://lcsc.com/product-detail/Dropout-Regulators-LDO_UMW-Youtai-Semiconductor-Co-Ltd-AMS1117-3-3_C347222.html
+"C11, C13, C23, C24",Capacitor 10uF,GRM188R61E106KA73D,C344022,4,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Murata-Electronics-GRM188R61E106KA73D_C344022.html
+R15,Resistor 4.7M,1206W4F4704T5E,C37800,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_UNI-ROYAL-Uniroyal-Elec-1206W4F4704T5E_C37800.html
+"R13, R12",Resistor 10K,RMC16K103FTP,C323556,2,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_KAMAYA-RMC16K103FTP_C323556.html
+"FC1, FC2",Fuse clip,Fuse clip 5x20 mm,,2,https://de.aliexpress.com/item/32804593991.html
+C19,Capacitor 100pF,GRM1885C1H101JA01D,C71664,1,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Murata-Electronics-GRM1885C1H101JA01D_C71664.html
+"Q1, Q2, Q5",Transistor NPN,MMBT3904,C111113,3,https://lcsc.com/product-detail/Transistors-NPN-PNP_Shikues-MMBT3904_C111113.html
+R14,Resistor 22K,WR06X223JTL,C168379,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_Walsin-Tech-Corp-WR06X223JTL_C168379.html
+R10,Resistor 24.9K 0805,0805W8F2492T5E,C17571,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_UNI-ROYAL-Uniroyal-Elec-0805W8F2492T5E_C17571.html
+IC5,Step up IC,FP6291LR-G1,C18701,1,https://lcsc.com/product-detail/DC-DC-Converters_Feeling-Tech-FP6291LR-G1_C18701.html
+I1,Coil 6.8uH,SNR6020K-6R8M,C326328,1,https://lcsc.com/product-detail/Power-Inductors_3L-COILS-SNR6020K-6R8M_C326328.html
+R11,Resistor 75K,RTT03753JTP,C103814,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_RALEC-RTT03753JTP_C103814.html
+D1,Diode,SS34,C266553,1,https://lcsc.com/product-detail/Schottky-Barrier-Diodes-SBD_BORN-SS34_C266553.html
+"R40, R22, R23, R27, R28",Resistor 1.2K,RS-03K1201FT,C118396,5,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_FH-Guangdong-Fenghua-Advanced-Tech-RS-03K1201FT_C118396.html
+"C15, C16",Capacitor 10uF 0805,CL21A106KOQNNNE,C1713,2,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Samsung-Electro-Mechanics-CL21A106KOQNNNE_C1713.html
+"C17, C18",Capacitor 10uF 1206,CL31A106KOHNNNE,C1849,2,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Samsung-Electro-Mechanics-CL31A106KOHNNNE_C1849.html
+RGB1,RGB LED,HL-AF-3528S39FU70GH203BC-A-S1-HL,C516144,1,https://lcsc.com/product-detail/Light-Emitting-Diodes-LED_HONGLITRONIC-Hongli-Zhihui-HONGLITRONIC-HL-AF-3528S39FU70GH203BC-A-S1-HL_C516144.html
+R17,Resistor 20,CR0603FA20R0G,C100853,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_20R-20R0-1_C100853.html
+SP1,SMD Buzzer,KLJ-7525-3627,C189208,1,https://lcsc.com/product-detail/Buzzers_KELIKING-KLJ-7525-3627_C189208.html
+SBM-20,Geiger tube,SBM-20,,1,https://www.ebay.de/itm/NEW-SBM-20-SBM20-SBM-20-an-STS-5-SI22G-M4011-Geiger-Muller-Tube-Counter-Detector/191831193846
+BATT,BATTERY LI-ION 2400mAh,,,1,https://de.aliexpress.com/item/32957663205.html
+"C21, C22",Capacitor 22pF,0603N220J500,C107451,2,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_Walsin-Tech-Corp-0603N220J500_C107451.html
+Y1,Crystal 32.768KHz,SC-32S32.768kHz20PPM9pF,C97605,1,https://lcsc.com/product-detail/SMD-Crystal-Resonators_Seiko-SC-32S32-768kHz20PPM9pF_C97605.html
+IC6,RTC,PCF8563T/5.518,C7440,1,https://lcsc.com/product-detail/Real-time-Clocks_NXP-Semicon-PCF8563T-5-518_C7440.html
+"R24, R29",Resistor 120K,RC0603FR-07120KL,C114607,2,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_120KR-1203-1_C114607.html
+S3,Switch 90°,PTS840ESDGKSMTRLFS,C225078,1,https://lcsc.com/product-detail/Tactile-Switches_C-K-PTS840ESDGKSMTRLFS_C225078.html
+Q3,MOSFET P-Channel,AO3407,C351408,1,https://lcsc.com/product-detail/MOSFET_PUOLOP-AO3407_C351408.html
+Q4,MOSFET N-Channel,SI2302S,C431493,1,https://lcsc.com/product-detail/MOSFET_BORN-SI2302S_C431493.html
+D2,Diode,BAT60AE6327,C117485,1,https://lcsc.com/product-detail/Schottky-Barrier-Diodes-SBD_Infineon-Technologies-BAT60AE6327_C117485.html
+DSP1,Touch Display TFT,ILI9341 TFT LCD,,1,https://de.banggood.com/2_8-Inch-ILI9341-240x320-SPI-TFT-LCD-Display-Touch-Panel-SPI-Serial-Port-Module-p-1206782.html
+R38,VAR Resistor 100K,TC33X-2-104E,C719186,1,https://lcsc.com/product-detail/Potentiometers-Variable-Resistors_BOURNS-TC33X-2-104E_C719186.html
+"R30, R31",Resistor 100,RTT031000FTP,C103197,2,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_RALEC-RTT031000FTP_C103197.html
+"S1, S2",Switch,PTS820J20KPSMTRLFS,C255731,2,https://lcsc.com/product-detail/Tactile-Switches_C-K-PTS820J20KPSMTRLFS_C255731.html
+R37,VAR Resistor 100,VG039NCHXTB101,C128542,1,https://lcsc.com/product-detail/Variable-Resistors_HDK-Hokuriku-Elec-Industry-VG039NCHXTB101_C128542.html
+C25,Capacitor 1nF,CC0603KRX7R9BB102,C100040,1,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_YAGEO-CC0603KRX7R9BB102_C100040.html
+IC7,Timer,TLC555M/TR,C383061,1,https://lcsc.com/product-detail/Timer_HGSEMI-TLC555M-TR_C383061.html
+D3,Diode,RS2AF,C183412,1,https://lcsc.com/product-detail/Diodes-Rectifiers-Fast-Recovery_Shikues-RS2AF_C183412.html
+Q6,Transistor NPN HV,MMBTA44,C181174,1,https://lcsc.com/product-detail/Transistors-NPN-PNP_Guangdong-Hottech-MMBTA44_C181174.html
+R34,Resistor 1K 1206,1206W4F1001T5,C4410,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_UNI-ROYAL-Uniroyal-Elec-1206W4F1001T5_C4410.html
+R33,Resistor 330 1206,1206W4J0331T5E,C25374,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_UNI-ROYAL-Uniroyal-Elec-1206W4J0331T5E_C25374.html
+R32,Resistor 100K 1206,RS-06K1003FT,C118849,1,https://lcsc.com/product-detail/Chip-Resistor-Surface-Mount_FH-Guangdong-Fenghua-Advanced-Tech-RS-06K1003FT_C118849.html
+I2,Coil 10mH,FNR6045S103KT,C168108,1,https://lcsc.com/product-detail/Power-Inductors_cjiang-Changjiang-Microelectronics-Tech-FNR6045S103KT_C168108.html
+D4,Diode HV,RS1JF,C183411,1,https://lcsc.com/product-detail/Diodes-Rectifiers-Fast-Recovery_Shikues-RS1JF_C183411.html
+"C26, C27",Capacitor 10nF 1206 1KV,1206B103K102NT,C9194,2,https://lcsc.com/product-detail/Multilayer-Ceramic-Capacitors-MLCC-SMD-SMT_FH-Guangdong-Fenghua-Advanced-Tech-1206B103K102NT_C9194.html

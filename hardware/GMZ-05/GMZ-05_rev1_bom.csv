@@ -1,0 +1,71 @@
+designators,description,manufacturer_part,lcsc_part,qty_per_board,link
+BAT1,"Li-ion battery 1S 2500 mAh, 104050",,,1,
+IC1,SOT-23-5 Battery Management ICs ROHS,MCP73831T-2ACI/OT,C424093,1,https://lcsc.com/product-detail/Battery-Management-ICs_Microchip-Tech-MCP73831T-2ACI-OT_C424093.html
+U1,5A 1 Surface Mount 16 Female -30℃~+80℃ Type-C SMD USB Connectors ROHS,TYPE-C-31-M-31,C2760486,1,https://lcsc.com/product-detail/USB-Connectors_Korean-Hroparts-Elec-TYPE-C-31-M-31_C2760486.html
+F1,6V 1.5A 100A 600mW -40℃~+85℃ 3A 300ms 1206 Resettable Fuses ROHS,TLC-NSMD150,C261956,1,https://lcsc.com/product-detail/Resettable-Fuses_span-style-background-color-ff0-TLC-span-Electronic-TLC-NSMD150_C261956.html
+D1,SOT-143 ESD Protection Devices ROHS,SP0503BAHTG,C3029025,1,https://lcsc.com/product-detail/ESD-Protection-Devices_MSKSEMI-SP0503BAHTG_C3029025.html
+Y1,SMD3215-2P Crystals ROHS,SC-32S32.768kHz20PPM9pF,C97605,1,https://lcsc.com/product-detail/Crystals_Seiko-SC-32S32-768kHz20PPM9pF_C97605.html
+IC2,"HH:MM:SS (24 hr) YY-MM-DD-dd I2C, 2-Wire Serial Clock/Calendar SOIC-8_150mil Real-time Clocks (RTC) ROHS",PCF8563T/5.518,C7440,1,https://lcsc.com/product-detail/Real-time-Clocks-RTC_NXP-Semicon-PCF8563T-5-518_C7440.html
+TS1,No NO 50mA 4.7mm 100mΩ 100000 260gf 12V -30℃~+85℃ 3.5mm 1.65mm Black Rectangle button Surface Mount SPST SMD Tactile Switches ROHS,TS-1186D-C-A,C397351,1,https://lcsc.com/product-detail/Tactile-Switches_XKB-Connectivity-TS-1186D-C-A_C397351.html
+Q1,"30V 4.1A 52mΩ@10V,4.1A 1.4W 3V@250uA P Channel SOT-23 MOSFETs ROHS",AO3407A,C347478,1,https://lcsc.com/product-detail/MOSFETs_UMW-Youtai-Semiconductor-Co-Ltd-AO3407A_C347478.html
+Q2,"20V 2.9A 57mΩ@4.5V,3.6A 710mW 850mV@250uA N Channel SOT-23(SOT-23-3) MOSFETs ROHS",SI2302DDS-T1-GE3,C194092,1,https://lcsc.com/product-detail/MOSFETs_Vishay-Intertech-SI2302DDS-T1-GE3_C194092.html
+D2,10V 600mV@1A 3A SOD-323 Schottky Barrier Diodes (SBD) ROHS,BAT60BE6327,C91059,1,https://lcsc.com/product-detail/Schottky-Barrier-Diodes-SBD_Infineon-Technologies-BAT60BE6327_C91059.html
+"I1, I2",6.8uH ±20% SMD Power Inductors ROHS,SNR6020K-6R8M,C326328,2,https://lcsc.com/product-detail/Power-Inductors_3L-COILS-SNR6020K-6R8M_C326328.html
+"IC3, IC9",Boost type 1 Boost 12V 2A 2.6V~5.5V 1MHz SOT-23-6 DC-DC Converters ROHS,FP6291LR-G1,C18701,2,https://lcsc.com/product-detail/DC-DC-Converters_Feeling-Tech-FP6291LR-G1_C18701.html
+"D3, D4",200uA@40V 40V Single 550mV@3A 3A SMA(DO-214AC) Schottky Barrier Diodes (SBD) ROHS,SS34,C908680,2,https://lcsc.com/product-detail/Schottky-Barrier-Diodes-SBD_GOODWORK-SS34_C908680.html
+"FB1, FB2, FB3, FB4, FB5",2A 1 50mΩ 120Ω@100MHz ±25% 0603 Ferrite Beads ROHS,BLM18PG121SN1D,C14709,5,https://lcsc.com/product-detail/Ferrite-Beads_Murata-Electronics-BLM18PG121SN1D_C14709.html
+IC4,1A 60dB@(120Hz) 1.3V@(1A) Fixed 3.3V~3.3V Positive 1 18V SOT-223 Linear Voltage Regulators (LDO) ROHS,AMS1117-3.3,C347222,1,https://lcsc.com/product-detail/Linear-Voltage-Regulators-LDO_UMW-Youtai-Semiconductor-Co-Ltd-AMS1117-3-3_C347222.html
+SD1,Deck MicroSD card (TF card) Pluggable SMD SD Card Connectors ROHS,HYC77-TF09-200,C341092,1,https://lcsc.com/product-detail/SD-Card-Connectors_HOAUC-HYC77-TF09-200_C341092.html
+IC5,QFN-24_4x4x05P USB ICs ROHS,CP2102N-A02-GQFN24R,C969151,1,https://lcsc.com/product-detail/USB-ICs_SILICON-LABS-CP2102N-A02-GQFN24R_C969151.html
+IC6,"40V 150mW 200mA 100@10mA,1V 300MHz 300mV@50mA,5mA 2 NPN -55℃~+150℃@(Tj) SOT-363 Bipolar Transistors - BJT ROHS",LMBT3904DW1T1G,C131781,1,https://lcsc.com/product-detail/Bipolar-Transistors-BJT_LRC-LMBT3904DW1T1G_C131781.html
+IC7,WSON-8_5x6mm NOR FLASH ROHS,W25Q128JVPIQ,C190862,1,https://lcsc.com/product-detail/NOR-FLASH_Winbond-Elec-W25Q128JVPIQ_C190862.html
+"Q3, Q7, Q8, Q5, Q6","100nA 40V 200mW 200mA 100@10mA,1V 300MHz 300mV@50mA,5mA NPN +150℃@(Tj) SOT-23(SOT-23-3) Bipolar Transistors - BJT ROHS",MMBT3904,C20526,5,https://lcsc.com/product-detail/Bipolar-Transistors-BJT_Jiangsu-Changjing-Electronics-Technology-Co-Ltd-MMBT3904_C20526.html
+TS2,"2.9mm 2mm Round Button 50mA Brick nogging 3.9mm SPST 12V SMD,4.4x2.9x2mm Tactile Switches ROHS",PTS820J20KPSMTRLFS,C255731,1,https://lcsc.com/product-detail/Tactile-Switches_C-K-PTS820J20KPSMTRLFS_C255731.html
+Y2,40MHz SMD Crystal Resonator 12pF 40Ω ±10ppm -40℃~+85℃ SMD3225-4P Crystals ROHS,S3240000121040,C426989,1,https://lcsc.com/product-detail/Crystals_JGHC-S3240000121040_C426989.html
+IC8,QFN-48_6x6x04P RF Transceiver ICs ROHS,ESP32-D0WDQ6,C129733,1,https://lcsc.com/product-detail/RF-Transceiver-ICs_Espressif-Systems-ESP32-D0WDQ6_C129733.html
+IC11,"Digital Potentiometer ICs 7-bit, vol Digi Pot 100K ohm, 14ld TSSOP",MCP45HV31-104E/ST,,1,https://www.mouser.de/ProductDetail/Microchip-Technology/MCP45HV31-104E-ST
+D7,100V +150℃@(Tj) 200mW Single 1.25V@150mA 4ns 1uA@75V 150mA SOD-323 Switching Diode ROHS,1N4148WS,C2128,1,https://lcsc.com/product-detail/Switching-Diode_Jiangsu-Changjing-Electronics-Technology-Co-Ltd-1N4148WS_C2128.html
+SP1,"7.5mm 2.5mm Externally Driven 7.5mm 85dB@3.6V,10cm 2V~4.5V Magnetic 3.6V 2731Hz SMD Buzzers ROHS",KLJ-7525-3627,C189208,1,https://lcsc.com/product-detail/Buzzers_KELIKING-KLJ-7525-3627_C189208.html
+J3,"Slide Lock -25℃~+85℃ 40 Contact,Top Surface Mount 0.5mm SMD,P=0.5mm FFC/FPC Connectors ROHS",FC05-S40DCU-00,C2998864,1,https://lcsc.com/product-detail/FFC-FPC-Connectors_DEALON-FC05-S40DCU-00_C2998864.html
+DSP1,"3.95"" TFT LCD 320x480 with resistive touch",ILI9488,,1,https://de.aliexpress.com/item/1005003007941064.html
+IC13,TSSOP-16 Touch Screen Controllers ROHS,XPT2046,C19076,1,https://lcsc.com/product-detail/Touch-Screen-Controllers_span-style-background-color-ff0-XPT-span-Shenzhen-XPTEK-Tech-XPT2046_C19076.html
+I3,130mA 10mH ±20% 22.8Ω SMD Power Inductors ROHS,FNR8065S103MT,C168171,1,https://lcsc.com/product-detail/Power-Inductors_cjiang-Changjiang-Microelectronics-Tech-FNR8065S103MT_C168171.html
+D5,1.9V@1A 5uA@1.2kV 75ns Single 1A +175℃@(Tj) 1.2kV SMA Diodes - Fast Recovery Rectifiers ROHS,STTH112A,C131297,1,https://lcsc.com/product-detail/Diodes-Fast-Recovery-Rectifiers_STMicroelectronics-STTH112A_C131297.html
+Q4,"100uA 750V 22W 3A 1V@1.2A,240mA NPN +150℃@(Tj) TO-252-2(DPAK) Bipolar Transistors - BJT ROHS",2SC5353BL-TN3-R,C73311,1,https://lcsc.com/product-detail/Bipolar-Transistors-BJT_UTC-Unisonic-Tech-2SC5353BL-TN3-R_C73311.html
+D6,1.3V@2A 5uA@50V 150ns Single 2A -55℃~+150℃@(Tj) 50V SMAF Diodes - Fast Recovery Rectifiers ROHS,RS2AF,C437719,1,https://lcsc.com/product-detail/Diodes-Fast-Recovery-Rectifiers_Shandong-Jingdao-Microelectronics-RS2AF_C437719.html
+IC10,SOP-8 Timers / Clock Oscillators ROHS,TLC555M/TR,C383061,1,https://lcsc.com/product-detail/Timers-Clock-Oscillators_HGSEMI-TLC555M-TR_C383061.html
+J2,1 BNC Board Edge -55℃~+155℃ 75Ω - RF Connectors / Coaxial Connectors ROHS,DOSIN-801-0075,C521207,1,https://lcsc.com/product-detail/RF-Connectors-Coaxial-Connectors_dosinconn-DOSIN-801-0075_C521207.html
+IC12,2.3 V/us 2 2.8MHz 2.7V ~ 6V 230uA General Purpose SOIC-8_150mil Operational Amplifier ROHS,MCP602-I/SN,C29605,1,https://lcsc.com/product-detail/Operational-Amplifier_Microchip-Tech-MCP602-I-SN_C29605.html
+"R1, R2, R9, R10, R17, R18, R22, R23, R24, R26, R39, R40, R49",10kΩ 0402,,,13,
+"R3, R19, R51, R52, R53",2.2kΩ 0402,,,5,
+"R4, R15, R27, R28",20kΩ 0402,,,4,
+"R5, R6",5.1kΩ 0402,,,2,
+"R7, R8,R12, R13, R25, R33, R46, R48, R50",1kΩ 0402,,,9,
+"R11, R14, R31, R34, R35, R41",100kΩ 0402,,,6,
+R16,75kΩ 0402,,,1,
+R20,22kΩ 0402,,,1,
+R21,33kΩ 0402,,,1,
+R29,8kΩ 0402,,,1,
+R30 (optional),100kΩ VAR.,,,,
+R32,330Ω 0402,,,1,
+R36,100Ω VAR.,,,1,
+R37,270Ω 1206,,,1,
+R38,100kΩ 1206,,,1,
+R42,500kΩ VAR.,,,1,
+R43,15kΩ 0402,,,1,
+R44,4.7MΩ 1206,,,1,
+R45,20Ω 0402,,,1,
+R47,10Ω 0402,,,1,
+"C1, C2, C12, C17, C19",4.7uF 0402,,,5,
+"C3, C4",22pF 0402,,,2,
+"C5, C15, C16, C18, C20, C22, C23, C26, C27, C42, C50",100nF 0402,,,11,
+"C6, C7, C8, C9, C10, C11, C13, C14, C21, C38, C39, C40, C41",10uF 0603,,,13,
+"C24, C47, C48, C49",1uF 0402,,,4,
+C25,100pF 0402,,,1,
+"C29, C30",12pF 0402,,,2,
+C31,3nF 0402,,,1,
+C32,10nF 0402,,,1,
+C33,5.6pF 0402,,,1,
+"C36, C37",270pF 0402,,,2,
+"C43, C44, C46",10nF 1206 1kV,,,3,
+C45,1nF 0402,,,1,
