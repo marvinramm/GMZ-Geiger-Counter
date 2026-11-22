@@ -70,7 +70,7 @@ All values are in [`data/shielding.csv`](data/shielding.csv), the tables and the
 
 | | GMZ-04 (V4) – 2021 | GMZ-05 (V5) – 2022 | GMZ-06 (V6) – 2023 |
 |---|---|---|---|
-| Idea | Jugend forscht device | compact redesign | optimised, sold version |
+| Idea | Jugend forscht device | compact redesign | optimised final version |
 | MCU | ESP32 module on a **swappable M.2 card** | ESP32 chip-down (ESP32-D0WDQ6, 16 MB flash, PCB antenna) | ESP32 chip-down |
 | Display | 240×320 touch | **3.95" 320×480 touch** | 3.95" 320×480 touch |
 | Counter tube | SBM-20 (internal) | **BNC input for external tubes** | **internal J305 + external BNC, counted in parallel** |
