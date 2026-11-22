@@ -35,7 +35,7 @@ flowchart LR
     P1 -- "3.3 V pulse" --> ESP["ESP32<br/>interrupt counter"]
     P2 -- "3.3 V pulse" --> ESP
     ESP -- "PWM: voltage setpoint" --> HV
-    ESP --- UI["3.95&quot; touch TFT"]
+    ESP --- UI["3.95-inch touch TFT"]
     ESP --- SD[("micro SD")]
     ESP --- BLE(["BLE → app"])
 ```
