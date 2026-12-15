@@ -40,12 +40,13 @@ Contact: **marvin@ramm-eng.de** – https://ramm-eng.de
 If you build a GMZ or use GeigerOS in a project or a publication, I'd be happy to hear about it (e-mail or a
 GitHub issue). This is a request, not a license condition.
 
-## CE mark and WEEE symbol
+## No CE mark in the board files
 
-The PCB silkscreen of the GMZ-05 and GMZ-06 shows a CE mark and the crossed-out wheelie bin. They are part of the original
-drawing and **not a declaration of conformity for boards you build from these files**. Remove them from the silkscreen before you
-have boards made. Anyone who sells or gives away devices in the EU needs their own conformity assessment, technical documentation
-and declaration of conformity, and has to register under the national WEEE and battery rules.
+I removed the CE mark of the GMZ-05 and GMZ-06 from the gerber files on 15 December 2026. Older downloads, photos and renders still
+show it. It was **not a declaration of conformity for boards you build from these files**, and neither is the RoHS symbol on the
+silkscreen. Please use the current files if you have boards made. Anyone who sells or gives away devices in the EU needs their own
+conformity assessment, technical documentation and declaration of conformity, and has to register under the national WEEE and
+battery rules.
 
 ## Third-party software
 
