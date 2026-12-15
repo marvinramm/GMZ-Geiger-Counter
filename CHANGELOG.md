@@ -1,5 +1,15 @@
 # Changelog
 
+## GeigerOS 1.5.1 – GMZ-06
+
+License cleanup. The measurement method is unchanged; a change to the display is noted below.
+
+- The library PCF8563 (GPL-3.0) is replaced by an own driver for the clock chip (`Rtc.cpp`). The GPL does not fit the noncommercial
+  license of GeigerOS, so please do not redistribute the binaries of 1.5.0 and earlier.
+- The CPM graph is redrawn by new code. It replaces a function by another author that had no license.
+- The analog meter names its author (Bodmer) and license (FreeBSD).
+- New file `THIRD-PARTY-NOTICES.md` with the licenses of the libraries in the compiled firmware.
+
 ## GeigerOS 1.5.0 – GMZ-06, public release
 
 Cleanup of GeigerOS 1.4.3, the last version that was delivered with the GMZ-06. The user interface and the

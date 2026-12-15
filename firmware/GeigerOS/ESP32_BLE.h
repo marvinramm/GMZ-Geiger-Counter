@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 
 #ifndef ESP32_BLE_H
 #define ESP32_BLE_H

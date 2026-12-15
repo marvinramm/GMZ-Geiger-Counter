@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
 // GeigerOS - firmware for the GMZ-06 Geiger counter
 //
@@ -12,8 +12,7 @@
 //   Flash:            4 MB, QIO, 80 MHz
 //   Partition scheme: Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)
 //   Upload speed:     921600
-// Libraries: TFT_eSPI (display settings come from build_opt.h in this folder),
-//            PCF8563 (https://github.com/Bill2462/PCF8563-Arduino-Library)
+// Library: TFT_eSPI (display settings come from build_opt.h in this folder)
 //
 // Task split: core 1 runs this loop (measurement, UI, BLE),
 // core 0 runs Task1code() for the status LED and the alarm tone.

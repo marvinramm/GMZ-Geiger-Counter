@@ -1,18 +1,16 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
 // Measure.cpp - pulse counting, count rate, dose calculation, battery and RTC.
 
 #include <Arduino.h>
-#include <PCF8563.h>  // https://github.com/Bill2462/PCF8563-Arduino-Library
 
 #include "Display.h"
 #include "Functions.h"
 #include "Measure.h"
 #include "Pins.h"
+#include "Rtc.h"
 #include "Settings.h"
-
-PCF8563 rtc;
 
 // ---------------------------------------------------------------------------
 // Counter tube parameters
@@ -109,11 +107,7 @@ bool RTCInit() {
     return false;
   }
 
-  rtc.init();
-
-  // An unpopulated or unresponsive RTC reads back 85 seconds
-  Time nowTime = rtc.getTime();
-  return nowTime.second != 85;
+  return RtcBegin();  // false if no RTC answers on the I2C bus
 }
 
 void ReadRTC() {
@@ -121,7 +115,10 @@ void ReadRTC() {
     return;
   }
 
-  Time nowTime = rtc.getTime();
+  RtcTime nowTime;
+  if (!RtcRead(nowTime)) {
+    return;  // Keep the last known time
+  }
 
   Second = nowTime.second;
   Minute = nowTime.minute;
@@ -136,16 +133,14 @@ void SetRTC(unsigned int sec, unsigned int min, unsigned int hour, unsigned int 
     return;
   }
 
-  rtc.stopClock();
-
-  rtc.setYear(year);
-  rtc.setMonth(month);
-  rtc.setDay(day);
-  rtc.setHour(hour);
-  rtc.setMinut(min);  // (sic) library API
-  rtc.setSecond(sec);
-
-  rtc.startClock();
+  RtcTime newTime;
+  newTime.second = sec;
+  newTime.minute = min;
+  newTime.hour = hour;
+  newTime.day = day;
+  newTime.month = month;
+  newTime.year = year;
+  RtcWrite(newTime);
 }
 
 // ---------------------------------------------------------------------------

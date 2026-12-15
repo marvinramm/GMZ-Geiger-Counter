@@ -1,13 +1,14 @@
 # GeigerOS firmware
 
-GeigerOS 1.5.0 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Arduino sketch for the ESP32 core 2.0.x.
+GeigerOS 1.5.1 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Arduino sketch for the ESP32 core 2.0.x.
 
 ## Source files
 
 | File | Content |
 |---|---|
 | `GeigerOS.ino` | Main loop: measurement every second, display and Bluetooth every 500 ms, backlight timeout |
-| `Measure.cpp` | Pulse interrupts, CPM ring buffers, dead-time correction, dose calculation, battery, RTC |
+| `Measure.cpp` | Pulse interrupts, CPM ring buffers, dead-time correction, dose calculation, battery |
+| `Rtc.cpp` | Driver for the PCF8563 real-time clock (I²C) |
 | `Functions.cpp` | Hardware init, high voltage, alarm levels, LED/alarm task on core 0, buzzer, EEPROM settings, serial log |
 | `Display.cpp` | User interface: pages, touch handling, graph, analog meter, settings (German / English) |
 | `ESP32_SD.cpp` | SD card, timed-count logging, firmware update and factory reset via SD |
@@ -22,7 +23,7 @@ GeigerOS 1.5.0 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Ardui
 Arduino IDE 2 or arduino-cli with:
 
 - **ESP32 core 2.0.x** (tested with 2.0.17; the 3.x core changed the LEDC API)
-- Libraries: **TFT_eSPI** ≥ 2.5 (Bodmer) and **PCF8563** ([Bill2462](https://github.com/Bill2462/PCF8563-Arduino-Library))
+- Library: **TFT_eSPI** ≥ 2.5 (Bodmer)
 - Board *ESP32 Dev Module*, CPU 240 MHz, flash 4 MB QIO 80 MHz,
   partition scheme **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)**
 
@@ -50,8 +51,8 @@ core passes to every compiled file. If you change a display pin in `Pins.h`, cha
 
 | File (release) | How |
 |---|---|
-| `GeigerOS-v1.5.0-GMZ-06-<variant>_full.bin` | Empty board: `esptool.py --chip esp32 write_flash 0x0 <file>` |
-| `GeigerOS-v1.5.0-GMZ-06-<variant>.bin` | Update: copy to the SD card as `/firmware.bin` and restart, or flash to `0x10000` |
+| `GeigerOS-v1.5.1-GMZ-06-<variant>_full.bin` | Empty board: `esptool.py --chip esp32 write_flash 0x0 <file>` |
+| `GeigerOS-v1.5.1-GMZ-06-<variant>.bin` | Update: copy to the SD card as `/firmware.bin` and restart, or flash to `0x10000` |
 
 On the first start (or after a factory reset) the device asks for the touch calibration.
 
@@ -96,6 +97,6 @@ All characteristics are *notify* and send UTF-8 strings every 500 ms while a cli
 | `f9d0f50d-f558-4472-9151-e8f053ae2f38` | Selected tube (1 – internal, 0 – external) | `1` |
 | `f08aa913-8e8f-494a-ac3c-c586b6b719f0` | Total dose | `0.02831 uSv` |
 | `79b5e4af-5d56-4311-8e16-96708c8649e1` | Maximum dose rate | `0.16 uSv/h` |
-| `71d5574a-b20c-4904-a0f2-135d2d39504f` | Firmware version | `1.5.0` |
+| `71d5574a-b20c-4904-a0f2-135d2d39504f` | Firmware version | `1.5.1` |
 
 Changes compared with earlier versions are listed in [CHANGELOG.md](../CHANGELOG.md).

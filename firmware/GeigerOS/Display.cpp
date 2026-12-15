@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
 // Display.cpp - user interface on the 320x480 ILI9488 touch display:
 // pages, touch handling, graphs, analog meter and dose information.
@@ -73,7 +73,6 @@ uint16_t calData[5];
 
 //Graph//
 
-double ox, oy;
 int xUpperLimit = 60;
 int graphx = 0;
 bool GraphUpdate = true;
@@ -3813,8 +3812,7 @@ void MedicalModeCPM() {
   DrawInfoBar();
 
 
-  Graph(graphx, CPM, 10, 140, 300, 100, 0, xUpperLimit, 10, 0, pow(10, CPMPotency), pow(10, CPMPotency), "", "", "", DKBLUE, WHITE, RED, WHITE, BLACK, GraphUpdate, 0);
-  graphx++;
+  DrawCPMHistory();
 
   tft.fillRect(0, 145, 320, 65, BLACK);
   tft.setTextDatum(MC_DATUM);
@@ -4099,8 +4097,7 @@ void MedicalMode() {
   DrawInfoBar();
 
 
-  Graph(graphx, CPM, 10, 140, 300, 100, 0, xUpperLimit, 10, 0, pow(10, CPMPotency), pow(10, CPMPotency), "", "", "", DKBLUE, WHITE, RED, WHITE, BLACK, GraphUpdate, 0);
-  graphx++;
+  DrawCPMHistory();
 
   //Dose with correct scale
   if (DoseUnit == 0) {           //Sv
@@ -4553,7 +4550,8 @@ void MeterMode() {
   }
 }
 
-// Analog meter based on the TFT_eSPI example "TFT_Meter_linear" by Bodmer
+// DrawAnalogMeter(), AnalogMeter() and PlotNeedle() are based on the TFT_eSPI example "TFT_Meter_linear",
+// Copyright (c) 2023 Bodmer (https://github.com/Bodmer), FreeBSD license, see THIRD-PARTY-NOTICES.md.
 void DrawAnalogMeter(int value, int h) {
   if (MeterUpdate == true) {
     AnalogMeter(h);
@@ -4702,101 +4700,38 @@ void DrawMainButtons() {
   }
 }
 
-// Draws one point of a scrolling line graph (based on the public graph routine by Kris Kasprzak).
-//   x, y          data point
-//   gx, gy        lower left corner of the graph
-//   w, h          width and height
-//   xlo/xhi/xinc  x axis range and tick spacing
-//   ylo/yhi/yinc  y axis range and tick spacing
-//   title, xlabel, ylabel, gcolor (grid), acolor (axes), pcolor (data), tcolor (text), bcolor (background)
-//   redraw        redraw the axes (first call only)
-//   mode          0 - plot only, 1 - with labels
-void Graph(int x, float y, int gx, int gy, int w, int h, int xlo, int xhi, int xinc, int ylo, int yhi, int yinc, String title, String xlabel, String ylabel, unsigned int gcolor, unsigned int acolor, unsigned int pcolor, unsigned int tcolor, unsigned int bcolor, boolean redraw, int mode) {
-  int i;
-  int temp;
+// CPM history: one bar per display update, full scale 10^CPMPotency. When the chart is full it is cleared and
+// starts again on the left.
+void DrawCPMHistory() {
+  const int left = 10, top = 40, width = 300, height = 100;
+  const int bottom = top + height;
+  const int gridColumns = 6;
+  const int bars = xUpperLimit;
+  const int barWidth = width / bars;
 
-  if (graphx > (xUpperLimit - 2)) {
-    graphx = 0;
+  if (graphx >= bars) {
     GraphUpdate = true;
   }
 
-  if (redraw == true) {
-    tft.fillRect(0, gy - (h + 9), 320, h + 15, BLACK);
+  if (GraphUpdate) {
     GraphUpdate = false;
-    ox = (x - xlo) * (w) / (xhi - xlo) + gx;
-    oy = (y - ylo) * (gy - h - gy) / (yhi - ylo) + gy;
-    // draw y scale
-    for (i = ylo; i <= yhi; i += yinc) {
-      // compute the transform
-      temp = (i - ylo) * (gy - h - gy) / (yhi - ylo) + gy;
+    graphx = 0;
 
-      if (i == 0) {
-        tft.drawLine(gx, temp, gx + w, temp, acolor);
-      } else {
-        tft.drawLine(gx, temp, gx + w, temp, gcolor);
-      }
-
-      if (mode == 0) {
-
-      } else {
-        tft.setTextSize(1);
-        tft.setTextColor(tcolor, bcolor);
-        tft.setCursor(gx - 40, temp);
-        // precision is default Arduino--this could really use some format control
-        tft.println(i);
-      }
+    tft.fillRect(0, top - 9, 320, height + 15, BLACK);
+    for (int column = 1; column <= gridColumns; column++) {
+      tft.drawFastVLine(left + column * width / gridColumns, top, height, DKBLUE);
     }
-    // draw x scale
-    for (i = xlo; i <= xhi; i += xinc) {
-
-      // compute the transform
-
-      temp = (i - xlo) * (w) / (xhi - xlo) + gx;
-      if (i == 0) {
-        tft.drawLine(temp, gy, temp, gy - h, acolor);
-      } else {
-        tft.drawLine(temp, gy, temp, gy - h, gcolor);
-      }
-
-      if (mode == 0) {
-
-      } else {
-        tft.setTextSize(1);
-        tft.setTextColor(tcolor, bcolor);
-        tft.setCursor(temp, gy + 10);
-        // precision is default Arduino--this could really use some format control
-        tft.println(i);
-      }
-    }
-
-    //now draw the labels
-
-    if (mode == 0) {
-
-    } else {
-      tft.setTextSize(1);
-      tft.setTextColor(acolor, bcolor);
-      tft.setCursor(gx, gy + 20);
-      tft.println(xlabel);
-
-      tft.setTextSize(1);
-      tft.setTextColor(acolor, bcolor);
-      tft.setCursor(gx - 30, gy - h - 10);
-      tft.println(ylabel);
-    }
+    tft.drawFastHLine(left, top, width, DKBLUE);
+    tft.drawFastVLine(left, top, height, WHITE);
+    tft.drawFastHLine(left, bottom, width, WHITE);
   }
 
-  //graph drawn now plot the data
-  // the entire plotting code are these few lines...
-  // recall that ox and oy are initialized as static above
-  x = (x - xlo) * (w) / (xhi - xlo) + gx;
-  y = (y - ylo) * (gy - h - gy) / (yhi - ylo) + gy;
-
-
-  tft.fillRect(x, y, x - ox, gy - y, pcolor);
-
-  ox = x;
-  oy = y;
+  const float share = constrain(CPM / pow(10, CPMPotency), 0.0, 1.0);
+  const int barHeight = lround(share * height);
+  if (barHeight > 0) {
+    tft.fillRect(left + graphx * barWidth, bottom - barHeight, barWidth, barHeight, RED);
+  }
+  graphx++;
 }
 
 void DrawButton(int ButtonType, int Position) {  //ButtonType = 0 - LeftArrow, 1 - RightArrow, 2 - Home, 3 - Stop

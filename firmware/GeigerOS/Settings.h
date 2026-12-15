@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
 // Build configuration. Adjust these before compiling.
 
 #ifndef SETTINGS_H
 #define SETTINGS_H
 
-#define GEIGEROS_VERSION "1.5.0"
+#define GEIGEROS_VERSION "1.5.1"
 #define GMZ_MODEL_NR     6
 
 // Hardware variant

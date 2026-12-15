@@ -1,8 +1,8 @@
 # Licensing
 
-**Copyright © 2021–2026 Marvin Ramm** – https://github.com/codemarv42
+**Copyright © 2021–2026 Marvin Ramm** – https://github.com/marvinramm
 
-Everything in this repository is licensed under the
+Unless noted otherwise below, everything in this repository is licensed under the
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/)
 (CC BY-NC-SA 4.0). This covers the firmware (GeigerOS), the hardware design files (schematics, Gerber files,
 BOMs, housing files), the documentation, the images and the measurement data, including the files attached to
@@ -20,7 +20,7 @@ the releases. The full legal text is in [`LICENSE`](LICENSE).
    your repository or your publication:
 
    > Based on "GMZ Geiger Counter / GeigerOS" by Marvin Ramm,
-   > https://github.com/codemarv42/GMZ-Geiger-Counter, licensed under CC BY-NC-SA 4.0.
+   > https://github.com/marvinramm/GMZ-Geiger-Counter, licensed under CC BY-NC-SA 4.0.
 
    Also state whether you made changes.
 2. **Non-commercial.** You may not use this work, or anything derived from it, primarily for commercial advantage
@@ -39,6 +39,19 @@ Contact: **marvin@ramm-eng.de** – https://ramm-eng.de
 
 If you build a GMZ or use GeigerOS in a project or a publication, I'd be happy to hear about it (e-mail or a
 GitHub issue). This is a request, not a license condition.
+
+## CE mark and WEEE symbol
+
+The PCB silkscreen of the GMZ-05 and GMZ-06 shows a CE mark and the crossed-out wheelie bin. They are part of the original
+drawing and **not a declaration of conformity for boards you build from these files**. Remove them from the silkscreen before you
+have boards made. Anyone who sells or gives away devices in the EU needs their own conformity assessment, technical documentation
+and declaration of conformity, and has to register under the national WEEE and battery rules.
+
+## Third-party software
+
+The compiled firmware in the releases contains the ESP32 Arduino core (LGPL 2.1) and libraries of other authors. They keep
+their own licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The analog meter in `firmware/GeigerOS/Display.cpp`
+is based on an example by Bodmer and stays under the FreeBSD license.
 
 ---
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 
 #ifndef DISPLAY_H
 #define DISPLAY_H
@@ -31,7 +31,7 @@ extern void FirstBootPage();
 
 extern void DrawMainButtons();
 extern void DrawButton(int ButtonType, int Position);
-extern void Graph(int x, float y, int gx, int gy, int w, int h, int xlo, int xhi, int xinc, int ylo, int yhi, int yinc, String title, String xlabel, String ylabel, unsigned int gcolor, unsigned int acolor, unsigned int pcolor, unsigned int tcolor, unsigned int bcolor, boolean redraw, int mode);
+extern void DrawCPMHistory();
 extern void UpdateDisplay();
 extern void DrawInfoBar();
 

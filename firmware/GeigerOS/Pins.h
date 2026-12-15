@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
-// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/codemarv42
+// Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
 // GMZ-06 pin map (ESP32-D0WDQ6).
 // The display pins are repeated in build_opt.h for TFT_eSPI - keep both in sync.

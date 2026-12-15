@@ -76,7 +76,7 @@ All values are in [`data/shielding.csv`](data/shielding.csv), the tables and the
 | Counter tube | SBM-20 (internal) | **BNC input for external tubes** | **internal J305 + external BNC, counted in parallel** |
 | High voltage | TLC555 converter, trimmer | TLC555 converter, digital potentiometer | TLC555 converter, set by PWM, 250–450 V |
 | Extras | MPU-6050 gyro, RTC, SD, Wi-Fi/BT | RTC, SD, Wi-Fi config portal, USB-C | RTC, SD, **BLE + Android app**, RGB LED, 3 variants |
-| Firmware | GeigerOS 0.7 – 0.9 | GeigerOS 0.95 – 1.05 | GeigerOS 1.10 – **1.5.0** |
+| Firmware | GeigerOS 0.7 – 0.9 | GeigerOS 0.95 – 1.05 | GeigerOS 1.10 – **1.5.1** |
 
 <p align="center">
   <img src="docs/images/gmz04_render.jpg" alt="GMZ-04 render" width="32%">
@@ -93,7 +93,7 @@ Schematics and BOMs are in [`hardware/`](hardware/). Gerber files, housing files
 ## Repository layout
 
 ```
-firmware/GeigerOS/   GeigerOS 1.5.0 for the GMZ-06 (Arduino, ESP32)
+firmware/GeigerOS/   GeigerOS 1.5.1 for the GMZ-06 (Arduino, ESP32)
 hardware/GMZ-0x/     Schematics (PDF) and bills of materials (CSV)
 data/                Shielding experiment: raw data and plot script
 docs/                Measurement documentation and images
@@ -103,12 +103,12 @@ docs/                Measurement documentation and images
 
 **Prebuilt binaries** are attached to the [latest release](../../releases/latest):
 
-- `GeigerOS-v1.5.0-GMZ-06-PRO_full.bin` – complete image for an empty board:
-  `esptool.py --chip esp32 write_flash 0x0 GeigerOS-v1.5.0-GMZ-06-PRO_full.bin`
-- `GeigerOS-v1.5.0-GMZ-06-PRO.bin` – application only: copy it to the SD card as `/firmware.bin` and restart the device, or flash it to `0x10000`.
+- `GeigerOS-v1.5.1-GMZ-06-PRO_full.bin` – complete image for an empty board:
+  `esptool.py --chip esp32 write_flash 0x0 GeigerOS-v1.5.1-GMZ-06-PRO_full.bin`
+- `GeigerOS-v1.5.1-GMZ-06-PRO.bin` – application only: copy it to the SD card as `/firmware.bin` and restart the device, or flash it to `0x10000`.
 - `Lite` and `LitePlus` builds for the other variants.
 
-To build it yourself, open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 2.0.x and the libraries *TFT_eSPI* and *PCF8563*. The display configuration comes from `build_opt.h` in the sketch folder. Settings, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
+To build it yourself, open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 2.0.x and the library *TFT_eSPI*. The display configuration comes from `build_opt.h` in the sketch folder. Settings, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
 
 ## ⚠️ Safety and limitations
 
