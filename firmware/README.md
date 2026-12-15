@@ -49,10 +49,12 @@ core passes to every compiled file. If you change a display pin in `Pins.h`, cha
 
 ## Flashing
 
-| File (release) | How |
+There are currently no prebuilt binaries. After building:
+
+| Case | How |
 |---|---|
-| `GeigerOS-v1.5.1-GMZ-06-<variant>_full.bin` | Empty board: `esptool.py --chip esp32 write_flash 0x0 <file>` |
-| `GeigerOS-v1.5.1-GMZ-06-<variant>.bin` | Update: copy to the SD card as `/firmware.bin` and restart, or flash to `0x10000` |
+| Empty board | Upload the sketch by USB, in the Arduino IDE or with `arduino-cli upload` |
+| Update | Export the compiled binary, copy `GeigerOS.ino.bin` to the SD card as `/firmware.bin` and restart, or flash it to `0x10000` |
 
 On the first start (or after a factory reset) the device asks for the touch calibration.
 

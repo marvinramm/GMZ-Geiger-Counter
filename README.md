@@ -88,7 +88,7 @@ All values are in [`data/shielding.csv`](data/shielding.csv), the tables and the
 - **GMZ-05** dropped the M.2 card for a chip-down ESP32 design. That made the board much more compact and made room for a larger display and a BNC connector for external tubes.
 - **GMZ-06** reworked the whole design: two tube inputs at the same time, a simpler and more robust high-voltage control, Bluetooth LE with an app, and a firmware that was restructured and extended with medical mode, timed counts and alarms.
 
-Schematics and BOMs are in [`hardware/`](hardware/). Gerber files, housing files and firmware binaries for every generation are attached to the [releases](../../releases).
+Schematics and BOMs are in [`hardware/`](hardware/). Gerber and housing files are attached to the [releases](../../releases).
 
 ## Repository layout
 
@@ -101,14 +101,9 @@ docs/                Measurement documentation and images
 
 ## Build and flash
 
-**Prebuilt binaries** are attached to the [latest release](../../releases/latest):
+There are currently no prebuilt binaries, so please build the firmware yourself.
 
-- `GeigerOS-v1.5.1-GMZ-06-PRO_full.bin` – complete image for an empty board:
-  `esptool.py --chip esp32 write_flash 0x0 GeigerOS-v1.5.1-GMZ-06-PRO_full.bin`
-- `GeigerOS-v1.5.1-GMZ-06-PRO.bin` – application only: copy it to the SD card as `/firmware.bin` and restart the device, or flash it to `0x10000`.
-- `Lite` and `LitePlus` builds for the other variants.
-
-To build it yourself, open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 2.0.x and the library *TFT_eSPI*. The display configuration comes from `build_opt.h` in the sketch folder. Settings, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
+Open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 2.0.x and the library *TFT_eSPI*. Connect the device by USB and upload the sketch. The display configuration comes from `build_opt.h` in the sketch folder. Settings, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
 
 ## ⚠️ Safety and limitations
 
