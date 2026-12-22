@@ -31,7 +31,7 @@ A new firmware for the GMZ-06. **It needs 16 MB of flash and one installation by
 ### Removed
 - Restricted mode (`ADMIN.txt`) and the placeholders for boot logos.
 
-## [app 1.0.0] - Unreleased
+## [app 1.0.0] - 2026-12-23
 
 First version of GMZ Connect for GeigerOS 2, for Android 10 and newer.
 
