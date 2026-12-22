@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<!--
+  SPDX-License-Identifier: CC-BY-NC-SA-4.0
+  Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
+
+  Web interface of GeigerOS 2. One file without any external resource, because a phone in the
+  device's own network has no internet. firmware/tools/make_web.py turns it into WebPage.h.
+  Commands and events: docs/PROTOCOL.md. Open it with ?demo for a simulated device.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src data:;connect-src 'self' ws: wss:">
+<title>GMZ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='4 4 100 100'%3E%3Crect x='4' y='4' width='100' height='100' rx='28' fill='%237c3aed'/%3E%3Cpath d='M20.5 51.5a33.5 33.5 0 0 1 16.75-29M70.75 22.5a33.5 33.5 0 0 1 16.75 29M70.75 80.5a33.5 33.5 0 0 1-33.5 0M35.6 49.9a18.5 18.5 0 0 1 7.8-13.5M64.6 36.4a18.5 18.5 0 0 1 7.8 13.5M61.8 68.3a18.5 18.5 0 0 1-15.6 0' fill='none' stroke='%23fff' stroke-width='7' stroke-linecap='round'/%3E%3Ccircle cx='54' cy='51.5' r='7.2' fill='%23fde68a'/%3E%3C/svg%3E">
+<style>
+/* --- Base --- */
+:root{
+  --bg:#07060f;--bg2:#100e1d;--s1:rgba(255,255,255,.035);--s2:rgba(255,255,255,.08);
+  --line:rgba(172,160,255,.16);--line2:rgba(172,160,255,.34);
+  --tx:#f2f0fb;--mu:#aaa5c6;
+  --a1:#4f46e5;--a2:#7c3aed;--a3:#c026d3;--al:#c4b5fd;--on:#fff;--sp:#fde68a;
+  --l0:#34d399;--l1:#facc15;--l2:#fb923c;--l3:#fb5273;--l4:#ff2e63;--lv:var(--l0);
+  --gr:linear-gradient(100deg,var(--a1),var(--a2) 55%,var(--a3));
+}
+*{box-sizing:border-box;margin:0;min-width:0}
+[hidden]{display:none!important}
+html{color-scheme:dark;-webkit-text-size-adjust:100%;scrollbar-color:#3a3557 transparent}
+body{background:var(--bg);color:var(--tx);font:400 16px/1.5 system-ui,-apple-system,"Segoe UI Variable Text","Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;min-height:100vh;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+body:before,body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none}
+body:before{background:radial-gradient(62rem 34rem at 62% -14%,var(--a2),transparent 70%),radial-gradient(40rem 26rem at 0 108%,var(--a1),transparent 70%);opacity:.24}
+body:after{background:radial-gradient(rgba(255,255,255,.085) 1px,transparent 1.2px) 0 0/26px 26px;-webkit-mask:linear-gradient(#000,transparent 62%);mask:linear-gradient(#000,transparent 62%)}
+h1{font-size:1.65rem;font-weight:300;letter-spacing:-.01em;line-height:1.2;outline:0}
+h2{font-size:1.05rem;font-weight:600;line-height:1.35}
+p{max-width:66ch;text-wrap:pretty}
+a{color:var(--al)}
+b{font-weight:600}
+svg{display:block}
+.ic{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.mu{color:var(--mu);font-size:.9rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+h1:focus-visible{outline:0!important}
+:focus-visible{outline:2px solid var(--sp);outline-offset:3px;border-radius:8px}
+
+/* --- Controls --- */
+button,input,select{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:disabled{opacity:.42;cursor:default}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:46px;padding:8px 20px;border-radius:14px;border:1px solid var(--line2);background:var(--s1);font-weight:600;text-align:center;text-decoration:none;color:var(--tx);line-height:1.25;transition:background .2s,border-color .2s,box-shadow .2s}
+.btn:hover:not(:disabled){background:var(--s2)}
+.btn.go{background:var(--gr);border-color:transparent;color:var(--on);box-shadow:0 6px 28px -12px var(--a2)}
+.btn.go:hover:not(:disabled){box-shadow:0 6px 34px -6px var(--a2)}
+.btn.bad{border-color:var(--l3);color:#ffb3c0}
+.btn.bad:hover{background:rgba(251,82,115,.16)}
+.btn .ic{width:20px;height:20px}
+.ib{width:44px;height:44px;border-radius:12px;display:inline-grid;place-items:center;color:var(--mu);flex:none}
+.ib:hover{background:var(--s2);color:var(--tx)}
+.ib[aria-pressed=true]{color:var(--sp)}
+.lk{color:var(--al);min-height:44px;padding:0 4px;text-decoration:underline;text-decoration-color:var(--line2);text-underline-offset:4px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+input[type=text],input[type=password],select{height:46px;border-radius:12px;border:1px solid var(--line2);background:var(--bg2);padding:0 14px;width:100%;max-width:300px}
+select{-webkit-appearance:none;appearance:none;padding-right:38px;text-overflow:ellipsis;background:var(--bg2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23aaa5c6' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}
+select option{background:#15122a;color:var(--tx)}
+input::placeholder{color:#8d87ad}
+.sw{width:58px;height:44px;flex:none;position:relative}
+.sw:before,.sw:after{content:"";position:absolute;border-radius:99px;transition:.22s}
+.sw:before{inset:7px 1px;background:var(--s2);border:1px solid var(--line2)}
+.sw:after{width:20px;height:20px;top:12px;left:7px;background:var(--mu)}
+.sw[aria-checked=true]:before{background:var(--gr);border-color:transparent}
+.sw[aria-checked=true]:after{transform:translateX(24px);background:var(--on)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:none;cursor:pointer;--p:50%}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:9px;background:linear-gradient(var(--al),var(--al)) 0/var(--p) 100% no-repeat,var(--s2)}
+input[type=range]::-moz-range-track{height:4px;border-radius:9px;background:var(--s2)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:9px;background:var(--al)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9px;border-radius:50%;background:var(--bg);border:2px solid var(--al);box-shadow:0 0 0 5px rgba(172,160,255,.1)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:var(--bg);border:2px solid var(--al)}
+.seg{display:flex;border:1px solid var(--line);border-radius:14px;padding:3px;background:var(--s1)}
+.seg>*{flex:1 1 auto;min-height:44px;padding:4px 14px;border-radius:11px;color:var(--mu);font-size:.92rem;font-weight:500;display:grid;place-items:center;text-align:center;text-decoration:none;line-height:1.2}
+.seg>*:hover{color:var(--tx)}
+.seg [aria-checked=true],.seg [aria-current=page]{background:var(--s2);color:var(--tx);box-shadow:inset 0 -2px 0 -1px var(--al)}
+
+/* --- Frame: rail on wide screens, tab bar on phones --- */
+#app{min-height:100vh}
+.rail{position:fixed;z-index:5;inset:auto 0 0 0;display:flex;background:rgba(10,8,20,.98);border-top:1px solid var(--line);padding:0 max(4px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(4px,env(safe-area-inset-left))}
+.rail a{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;color:var(--mu);text-decoration:none;font-size:.69rem;font-weight:500;line-height:1;position:relative;white-space:nowrap}
+.rail a:hover{color:var(--tx)}
+.rail a[aria-current]{color:var(--tx)}
+.rail a[aria-current] .ic{color:var(--al)}
+.rail a[aria-current]:before{content:"";position:absolute;top:-1px;left:50%;width:34px;margin-left:-17px;height:2px;border-radius:2px;background:var(--gr);box-shadow:0 0 14px 1px var(--a2)}
+.rail .w,.rail .logo{display:none}
+.logo{align-items:center;gap:12px;font-weight:600;letter-spacing:.04em}
+.logo svg{width:34px;height:34px;flex:none}
+.main{padding:0 max(16px,env(safe-area-inset-right)) calc(86px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));max-width:1280px;margin:auto}
+.top{display:flex;align-items:center;gap:10px;height:60px}
+.top .nm{flex:1;line-height:1.2;display:grid;gap:2px}
+.top .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .st{display:flex;align-items:center;gap:7px;font-size:.78rem;color:var(--mu);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--l0);box-shadow:0 0 9px var(--l0);flex:none}
+.lost .dot{background:var(--l2);box-shadow:0 0 9px var(--l2);animation:bl 1s infinite alternate}
+.top .ck{color:var(--mu);font-size:.95rem;display:none}
+.bat{display:flex;align-items:center;gap:7px;font-size:.85rem;color:var(--mu)}
+.bat svg{width:28px;height:14px}
+.sub{margin:4px 0 22px}
+.head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 22px}
+.lost .fresh{opacity:.45;transition:opacity .4s}
+.note{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:14px;border:1px solid var(--line2);background:rgba(20,16,38,.95);margin-bottom:12px}
+.note>span{flex:1}
+#alarm{position:sticky;top:0;z-index:4;margin:0 calc(-1*max(16px,env(safe-area-inset-right))) 12px calc(-1*max(16px,env(safe-area-inset-left)));padding:12px max(16px,env(safe-area-inset-left));border-radius:0;border-width:1px 0;border-color:var(--l3);background:#8f1030;color:#fff;flex-wrap:wrap;box-shadow:0 0 0 100vmax #8f1030;clip-path:inset(0 -100vmax 0 0)}
+#alarm .ic{width:28px;height:28px}
+#alarm>span{flex:1 1 210px;line-height:1.35}
+#alarm .btn{background:#fff;color:#7d0c29;border-color:#fff}
+#alarm.q{background:#2b1020;box-shadow:0 0 0 100vmax #2b1020}
+.alarm #alarm:not(.q){animation:al 1.1s infinite alternate}
+
+@media(max-width:399px){.sub>*{padding:4px 6px}}
+@media(max-width:359px){.row{column-gap:12px}.rail a{font-size:.62rem}.seg>*{padding:4px 7px;font-size:.84rem}}
+@media(min-width:700px){
+  .rail{inset:0 auto 0 0;width:104px;flex-direction:column;gap:2px;padding:14px 8px;border:0;border-right:1px solid var(--line);background:rgba(10,8,20,.6);overflow-y:auto}
+  .rail .g{display:none}.rail .w{display:flex}
+  .rail a{flex:0 0 auto;height:60px;border-radius:14px;white-space:normal;text-align:center;line-height:1.1;font-size:.7rem}
+  .rail .logo{display:flex;justify-content:center;height:52px;margin-bottom:8px}.rail .logo span{display:none}
+  .rail a[aria-current]{background:var(--s1)}
+  .rail a[aria-current]:before{top:14px;bottom:14px;left:-8px;width:2px;height:auto;margin:0}
+  .main{margin-left:104px;padding:0 28px 40px;max-width:1280px}
+  #alarm{margin:0 -28px 14px;padding:12px 28px}
+  .top{height:68px}.top .lg{display:none}.top .ck{display:block}
+  .tabs{display:none}
+}
+@media(min-width:1100px){
+  .rail{width:226px;padding:20px 14px}
+  .rail a{flex-direction:row;justify-content:flex-start;gap:14px;height:46px;padding:0 14px;font-size:.95rem;text-align:left}
+  .rail .logo{justify-content:flex-start;padding:0 10px;margin-bottom:18px}.rail .logo span{display:block}
+  .rail a.gap{margin-top:16px}
+  .rail a[aria-current]:before{left:-14px}
+  .main{margin-left:226px;padding:0 44px 48px}
+  #alarm{margin:0 -44px 14px;padding:12px 44px}
+}
+@media(min-width:1560px){.main{margin-left:calc(226px + (100vw - 1406px)/2)}}
+
+/* --- Signature digits: own strokes, no font --- */
+.dg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;overflow:visible;height:1em}
+.dg .n{animation:fa .35s ease-out}
+.pin .dg .n,.ring .dg .n{stroke-dasharray:1;animation:dr .35s ease-out}
+.dg .hz{stroke-width:5;opacity:.13}
+
+/* --- Live --- */
+.live{display:grid;gap:22px 56px}
+.dial{position:relative;container-type:inline-size;width:min(100%,430px);margin:18px auto 0;aspect-ratio:1/.93;overflow:hidden}
+.dial canvas{position:absolute;left:18%;top:19.5%;width:64%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(124,92,255,.13),rgba(124,92,255,.04) 60%,transparent 71%)}
+.dial svg.g{position:relative;width:100%;aspect-ratio:1;overflow:visible}
+.dial .mi{stroke:rgba(200,190,255,.32);stroke-width:1}.dial .ma{stroke:rgba(235,230,255,.85);stroke-width:1.6}
+.dial text{fill:var(--mu);font-size:13px;text-anchor:middle}
+.dial .tr,.dial .va,.dial .gl,.dial .un,.dial .zo{fill:none;stroke-linecap:round}
+.dial .tr{stroke:rgba(172,160,255,.12);stroke-width:9}
+.dial .zo{stroke-width:2.5;stroke-linecap:butt;opacity:.75}
+.dial .va,.dial .gl,.dial .un{stroke:var(--lv);transition:stroke-dasharray .9s cubic-bezier(.3,.7,.2,1),stroke-dashoffset .9s cubic-bezier(.3,.7,.2,1),stroke .5s}
+.dial .va{stroke-width:9}.dial .gl{stroke-width:24;opacity:.16}.dial .un{stroke-width:9;opacity:.4;stroke-linecap:butt}
+.dial .mx{fill:var(--sp);transition:transform .9s;transform-origin:200px 200px}
+.dial .li{stroke:var(--l3);stroke-width:3;stroke-linecap:round}
+.val{position:absolute;inset:0 0 7%;display:grid;align-content:center;justify-items:center;pointer-events:none;gap:.28em;font-size:13px;font-size:4.2cqw}
+.val .dg{font-size:3.9em;color:#fff}
+.val .lg{font-size:3.5em}
+.val .dg .hz{stroke:var(--lv)}
+.val u{text-decoration:none;font-size:1.25em;color:var(--tx);line-height:1.2}
+.lvl{position:absolute;left:0;right:0;bottom:3%;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--lv);font-weight:600;transition:color .5s}
+.dw>.seg{max-width:430px;margin:0 auto}
+.ros{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;align-content:center}
+.ro{border-top:1px solid var(--line);padding:12px 0 13px;position:relative}
+.ro.x{grid-column:1/-1}
+.ro dt{color:var(--mu);font-size:.86rem;min-height:22px;display:flex;align-items:center;gap:8px}
+.ro dd{font-size:1.72rem;font-weight:300;line-height:1.15;letter-spacing:-.01em;white-space:nowrap}
+.ro dd small{font-size:.92rem;font-weight:400;color:var(--mu);letter-spacing:0;margin-left:.35em}
+.ro dd.t{font-size:1.02rem;font-weight:400;white-space:normal;letter-spacing:0}
+.ro .ib{position:absolute;right:-10px;top:14px}
+.pl{width:6px;height:6px;border-radius:50%;background:var(--sp);opacity:.18}
+.pl.on{animation:pu .5s}
+.mtr{height:4px;border-radius:4px;background:var(--s2);margin:12px 0 7px;overflow:hidden}
+.mtr i{display:block;height:100%;width:0;border-radius:4px;background:var(--c,var(--al));transition:width .9s,background .4s}
+.wide{grid-column:1/-1}
+@media(min-width:700px){.live{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:26px 32px}}
+@media(min-width:1100px){.live{gap:18px 72px}.dial{width:min(100%,52vh,540px);min-width:400px}.ro dd{font-size:2.05rem}.ro{padding:14px 0 15px}}
+
+/* --- Charts --- */
+.ch{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+.chart{position:relative;height:clamp(190px,27vh,300px);touch-action:pan-y;cursor:crosshair}
+.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.chart .cur{position:absolute;top:10px;bottom:22px;width:1px;background:var(--line2);display:none;pointer-events:none}
+.tip{position:absolute;top:6px;display:none;pointer-events:none;background:#17132c;border:1px solid var(--line2);border-radius:10px;padding:7px 11px;font-size:.83rem;line-height:1.4;white-space:nowrap;color:var(--mu)}
+.tip b{display:block;color:var(--tx);font-size:.95rem}
+
+/* --- Dosimeter --- */
+.dos{display:grid;gap:30px 56px}
+.fig{position:relative;display:grid;grid-template-columns:minmax(130px,44%) 1fr;gap:18px;align-items:stretch;max-width:520px}
+.fig svg{width:100%;max-height:max(400px,54vh);overflow:visible}
+.fig path{fill:var(--c);fill-opacity:.13;stroke:var(--c);stroke-width:1.5;transition:fill .5s,stroke .5s}
+.fig circle{fill:#fff;opacity:.5;transition:.2s}
+.fig circle.on{fill:var(--sp);opacity:1;r:6px}
+.scan{stroke:var(--al)!important;stroke-width:1!important;opacity:.6;animation:sc 7s linear infinite}
+.rg{display:grid;grid-template-rows:23fr 28fr 49fr}
+.rg>div{border-top:1px solid var(--line);padding-top:8px}
+.rg b{display:block;font-size:1.5rem;font-weight:300;line-height:1.2}
+.rg small{font-size:.85rem;color:var(--mu)}
+.rg em{font-style:normal;color:var(--c);font-weight:600;font-size:.9rem;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:.84rem;color:var(--mu);margin-top:16px}
+.key span{display:flex;align-items:center;gap:7px}
+.key i{width:14px;height:4px;border-radius:3px;background:var(--c)}
+.org{list-style:none;padding:0}
+.org li{display:grid;grid-template-columns:1fr auto 5.6em;gap:12px;align-items:center;min-height:40px;border-top:1px solid var(--line);position:relative;border-radius:0}
+.org li:before{content:"";position:absolute;left:0;bottom:-1px;height:1px;width:var(--w);background:var(--al)}
+.org li:hover,.org li.on{background:linear-gradient(90deg,var(--s2),transparent)}
+.org .num{text-align:right;white-space:nowrap}
+.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 28px}
+@media(min-width:1000px){.dos{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.dos>.fx{grid-column:1/-1}}
+
+/* --- Timed count, calibration, update --- */
+.two{display:grid;gap:30px 64px;align-items:start}
+@media(min-width:860px){.two{grid-template-columns:minmax(300px,400px) minmax(0,1fr)}}
+.ring{position:relative;width:min(100%,340px,38vh);margin:0 auto;aspect-ratio:1;display:grid;place-items:center;text-align:center}
+.ring>svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:15;stroke:rgba(172,160,255,.17);stroke-dasharray:1.3 3.2}
+.ring .f{stroke:url(#gA)}
+.ring mask circle{stroke:#fff;stroke-width:20;stroke-dasharray:0 999;transition:stroke-dasharray .9s linear}
+.ring .c{display:grid;justify-items:center;gap:10px;position:relative;font-size:.95rem;color:var(--mu)}
+.ring .dg{font-size:46px;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-width:52px;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);color:var(--mu)}
+.chips button:hover{color:var(--tx);border-color:var(--line2)}
+.chips [aria-pressed=true]{color:var(--tx);border-color:var(--al);background:var(--s2)}
+.sk>*+*{margin-top:18px}
+.steps{counter-reset:s;list-style:none;padding:0;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:34px 1fr;align-items:start}
+.steps li:before{content:counter(s);color:var(--al);font-weight:300;font-size:1.5rem;line-height:1.05}
+.tubes{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.tubes .num{font-size:1.7rem;font-weight:300;line-height:1.2}
+.tubes svg{height:120px;margin:0 auto 10px;stroke:var(--line2);fill:none;stroke-width:1.5}
+.tubes .gas{stroke:none;fill:var(--al);opacity:.12;transition:opacity .2s}
+.tubes .gas.on{opacity:.75}
+.box{border:1px solid var(--line2);border-radius:18px;background:var(--s1);padding:20px}
+.warn{display:grid;grid-template-columns:22px 1fr;gap:12px;color:#fde9b0;font-size:.94rem}
+.warn .ic{color:var(--sp)}
+
+/* --- Rows: settings, lists --- */
+.grp{border-top:1px solid var(--line2);padding:16px 0 10px;display:grid;gap:0 40px}
+.grp>h2{padding:10px 0 6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;min-height:62px;padding:8px 0}
+.row+.row{border-top:1px solid var(--line)}
+.row label,.row .lb{line-height:1.35}
+.row .mu{display:block;font-size:.85rem;margin-top:2px}
+.row.b{grid-template-columns:1fr}
+.row.b>:last-child{width:100%;max-width:none}
+.inp{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.inp input{width:104px;text-align:right}
+.rngw{display:grid;grid-template-columns:1fr 5.2em;align-items:center;gap:14px}
+.rngw output{text-align:right;white-space:nowrap}
+.cols{display:flex;flex-wrap:wrap;gap:4px}
+.cols button{width:44px;height:44px;border-radius:50%;display:grid;place-items:center}
+.cols button:before{content:"";width:28px;height:28px;border-radius:50%;background:var(--c);transition:.2s}
+.cols [aria-checked=true]:before{box-shadow:0 0 0 3px var(--bg),0 0 0 5px #fff}
+@media(min-width:620px){.grp .row.b{grid-template-columns:minmax(0,1fr) minmax(280px,340px)}}
+@media(min-width:1000px){.grp{grid-template-columns:190px minmax(0,1fr)}}
+.list{list-style:none;padding:0}
+.list>li{border-top:1px solid var(--line)}
+.li{display:flex;align-items:center;gap:14px;width:100%;min-height:60px;padding:8px 4px;text-align:left;text-decoration:none;color:var(--tx)}
+.li:hover{background:linear-gradient(90deg,var(--s1),transparent)}
+.li>span{flex:1;overflow-wrap:anywhere;line-height:1.35}
+.li .mu{display:block}
+.li>.ic{color:var(--al)}
+.li>.tag,.li>small{flex:none}
+.li[aria-checked=true]{background:linear-gradient(90deg,var(--s2),transparent)}
+.rad{width:22px;height:22px;border-radius:50%;border:2px solid var(--line2);flex:none;display:grid;place-items:center}
+[aria-checked=true]>.rad{border-color:var(--al)}
+[aria-checked=true]>.rad:after{content:"";width:10px;height:10px;border-radius:50%;background:var(--al)}
+.kv{display:grid;grid-template-columns:auto 1fr}
+.kv>*{padding:9px 0;border-top:1px solid var(--line)}
+.kv dt{color:var(--mu);padding-right:20px}
+.kv dd{text-align:right;overflow-wrap:anywhere}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th{font-weight:500;color:var(--mu);font-size:.86rem;vertical-align:bottom}
+th,td{text-align:right;padding:9px 8px;border-bottom:1px solid var(--line)}
+.dev{height:190px;margin:0 auto;fill:none;stroke:var(--al);stroke-width:1.6;stroke-linejoin:round;color:var(--sp)}
+.core b{font-weight:300;font-size:2rem;line-height:1.1}
+.spk{width:100%;height:54px;margin-top:8px;overflow:visible;border-bottom:1px solid var(--line2)}
+.spk path{fill:none;stroke:var(--al);stroke-width:1.8;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.spk .ar{stroke:none;fill:var(--al);opacity:.12}
+.drop{display:grid;justify-items:center;gap:8px;text-align:center;padding:34px 18px;border:1.5px dashed var(--line2);border-radius:20px;cursor:pointer;background:var(--s1);transition:.2s}
+.drop:hover,.drop.ov{border-color:var(--al);background:var(--s2)}
+.drop:focus-within{outline:2px solid var(--sp);outline-offset:3px}
+.drop .ic{width:34px;height:34px;color:var(--al)}
+.tag{display:inline-block;border-radius:99px;border:1px solid currentColor;padding:1px 10px;font-size:.8rem;font-weight:600;color:var(--al);white-space:nowrap}
+.brk,.head h1{overflow-wrap:anywhere}
+.back{display:inline-flex;align-items:center;gap:4px}
+.okb{display:grid;grid-template-columns:22px 1fr;gap:14px}.okb .ic{color:var(--l0)}
+.sub2{border-top:1px solid var(--line)}.sub2+.row{border-top:1px solid var(--line)}
+.pair{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+.tag.good{color:var(--l0)}.tag.bad{color:#ff9bb0}
+
+/* --- Overlay: connecting, PIN, update --- */
+#gate{position:fixed;inset:0;z-index:20;background:var(--bg);overflow:auto;display:grid;place-items:center;padding:20px}
+#gate>canvas{position:fixed;inset:0;width:100%;height:100%;opacity:.8}
+#gate:before{content:"";position:fixed;inset:0;background:radial-gradient(44rem 34rem at 50% 30%,var(--a2),transparent 70%);opacity:.26}
+.gc{position:relative;display:grid;justify-items:center;gap:16px;text-align:center;width:min(100%,400px);padding:16px 0}
+.pin{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:8px;width:100%;margin:6px 0}
+.pin input{position:absolute;inset:0;width:100%;max-width:none;height:100%;opacity:0;font-size:16px;cursor:pointer}
+.pin i{height:64px;overflow:hidden;border-radius:14px;border:1px solid var(--line2);background:rgba(16,14,29,.88);display:grid;place-items:center;font-size:30px}
+.pin input:focus~i.on{border-color:var(--sp);box-shadow:0 0 0 1px var(--sp),0 0 22px -6px var(--sp)}
+.err{color:#ffb0bf;min-height:1.5em}
+.lang{position:relative;display:inline-flex;align-items:center;gap:6px;color:var(--mu)}
+.lang select{width:auto;border-color:transparent;background-color:transparent;height:44px}
+dialog{margin:auto;border:1px solid var(--line2);border-radius:22px;background:#130f26;color:var(--tx);padding:24px;width:min(calc(100vw - 32px),440px);box-shadow:0 30px 90px -20px #000}
+dialog::backdrop{background:rgba(4,3,10,.76)}
+dialog p{margin:10px 0 22px;color:#cfcae6}
+dialog .bar{justify-content:flex-end}
+#toast{position:fixed;z-index:30;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom));display:grid;justify-items:center;gap:8px;pointer-events:none}
+#toast div{background:#1c1735;border:1px solid var(--line2);border-radius:14px;padding:11px 18px;box-shadow:0 12px 40px -12px #000;animation:to .25s}
+#toast .bad{border-color:var(--l3)}
+@media(min-width:700px){#toast{bottom:28px}}
+
+@keyframes bl{to{opacity:.25}}
+@keyframes al{to{background:#d01944;box-shadow:0 0 0 100vmax #d01944}}
+@keyframes fa{from{opacity:.25}}
+@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pu{0%{opacity:1;box-shadow:0 0 0 0 var(--sp)}to{opacity:.18;box-shadow:0 0 0 9px transparent}}
+@keyframes sc{from{transform:translateY(8px)}to{transform:translateY(412px)}}
+@keyframes to{from{opacity:0;transform:translateY(10px)}}
+@media(prefers-reduced-motion:reduce){*,:before,:after{animation:none!important;transition:none!important}.scan{display:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<linearGradient id="gA" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--al)"/><stop offset=".55" stop-color="var(--a2)"/><stop offset="1" stop-color="var(--a3)"/></linearGradient>
+<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#4f46e5"/><stop offset=".55" stop-color="#7c3aed"/><stop offset="1" stop-color="#c026d3"/></linearGradient>
+<symbol id="i-live" viewBox="0 0 24 24"><path d="M5 18.5a9.5 9.5 0 1 1 14 0M12 13.5l4.2-5"/><circle cx="12" cy="13.5" r="1.4"/></symbol>
+<symbol id="i-dose" viewBox="0 0 24 24"><circle cx="12" cy="4.8" r="2.3"/><path d="M9 21.5v-6.3l-2-.6v-3.4A2.7 2.7 0 0 1 9.7 8.5h4.6a2.7 2.7 0 0 1 2.7 2.7v3.4l-2 .6v6.3M12 15.5v6"/></symbol>
+<symbol id="i-count" viewBox="0 0 24 24"><circle cx="12" cy="13.7" r="7.6"/><path d="M12 9.5v4.2l2.7 1.7M9.7 2.7h4.6M12 2.7v3.4"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="3" width="5" height="18" rx="2.5"/><rect x="15.5" y="3" width="5" height="18" rx="2.5"/><path d="M6 7v10M18 7v10M11 10.3h2M11 13.7h2"/></symbol>
+<symbol id="i-logs" viewBox="0 0 24 24"><path d="M7 2.8h7.3L19 7.5v11.7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4.8a2 2 0 0 1 2-2zM9 3v3.5M12 3v3.5M8.5 16.5l2.3-3 2 2 2.7-3.7"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M3.5 7H12M18 7h2.5M3.5 17H6M12 17h8.5"/><circle cx="15" cy="7" r="2.7"/><circle cx="9" cy="17" r="2.7"/></symbol>
+<symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9.3a14 14 0 0 1 19 0M5.7 13a9.3 9.3 0 0 1 12.6 0M8.9 16.5a4.7 4.7 0 0 1 6.2 0M12 20v.01"/></symbol>
+<symbol id="i-device" viewBox="0 0 24 24"><rect x="5.5" y="4.5" width="13" height="17" rx="3"/><path d="M9 4.5V2.3h2.5v2.2M8.7 8h6.6v7.5H8.7zM11 18.5h2"/></symbol>
+<symbol id="i-update" viewBox="0 0 24 24"><path d="M12 15.5V4M7.7 8.2 12 4l4.3 4.2M4 15v3.2A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8V15"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11.5M7.7 11.3l4.3 4.2 4.3-4.2M4 15v3.2A1.8 1.8 0 0 0 5.8 20h12.4a1.8 1.8 0 0 0 1.8-1.8V15"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15zM10 20.7a2.2 2.2 0 0 0 4 0M12 2.8V5"/></symbol>
+<symbol id="i-snd" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4.3 4.3 0 0 1 0 6M18 6.3a8.2 8.2 0 0 1 0 11.4"/></symbol>
+<symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM16 9.7l4.6 4.6M20.6 9.7 16 14.3"/></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><path d="M5 5v4.5h4.5M5.3 9.5A7.7 7.7 0 1 1 4.4 13"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M4.5 6.5h15M9.5 6.5v-2h5v2M6.5 6.5l.8 13.7h9.4l.8-13.7M10.3 10.5v6M13.7 10.5v6"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.5" y="10.5" width="13" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></symbol>
+<symbol id="i-ok" viewBox="0 0 24 24"><path d="m5 12.8 4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4zM12 10v4.5M12 17v.01"/></symbol>
+<symbol id="i-find" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.5a7.7 7.7 0 1 0 9.6 0"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5.5 6.5 6.5L9 18.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5.5 8.5 12l6.5 6.5"/></symbol>
+<symbol id="i-lang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.7"/><path d="M3.5 12h17M12 3.3c5 5 5 12.4 0 17.4-5-5-5-12.4 0-17.4z"/></symbol>
+<symbol id="i-logo" viewBox="4 4 100 100"><rect x="4" y="4" width="100" height="100" rx="28" fill="url(#gB)"/><path d="M20.5 51.5a33.5 33.5 0 0 1 16.75-29M70.75 22.5a33.5 33.5 0 0 1 16.75 29M70.75 80.5a33.5 33.5 0 0 1-33.5 0M35.6 49.9a18.5 18.5 0 0 1 7.8-13.5M64.6 36.4a18.5 18.5 0 0 1 7.8 13.5M61.8 68.3a18.5 18.5 0 0 1-15.6 0" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><circle cx="54" cy="51.5" r="7.2" fill="#fde68a"/></symbol>
+<symbol id="i-dev" viewBox="0 0 120 180"><path d="M33 11V3h17v8M12 11c6-5 12 2 22 2h52c10 0 16-7 22-2s4 12 0 18c-3 5-4 9-4 15v92c0 6 1 11 4 16 4 6 6 13 0 18s-12-2-22-2H34c-10 0-16 7-22 2s-4-12 0-18c3-5 4-10 4-16V44c0-6-1-10-4-15-4-6-6-13 0-18z"/><rect x="26" y="35" width="68" height="106" rx="4"/><path d="M29 24h28" opacity=".6"/></symbol>
+</defs>
+</svg>
+<div id="app"></div>
+<div id="gate" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+// ---------------------------------------------------------------------------
+// Texts: key | English | German | French | Spanish | Italian | Dutch
+// ---------------------------------------------------------------------------
+const LANGS = ['en', 'de', 'fr', 'es', 'it', 'nl'];
+const LANG_NAMES = ['English', 'Deutsch', 'Français', 'Español', 'Italiano', 'Nederlands'];
+const TEXT = `
+live|Live|Live|Direct|En vivo|Live|Live
+dose|Dosimeter|Dosimeter|Dosimètre|Dosímetro|Dosimetro|Dosimeter
+doseS|Dose|Dosis|Dose|Dosis|Dose|Dosis
+measure|Measure|Messen|Mesure|Medir|Misura|Meten
+count|Timed count|Zeitmessung|Comptage|Conteo|Conteggio|Tijdmeting
+cal|Calibration|Kalibrierung|Étalonnage|Calibración|Calibrazione|Kalibratie
+logs|SD logs|SD-Protokolle|Journaux SD|Registros SD|Registri SD|SD-logboeken
+settings|Settings|Einstellungen|Réglages|Ajustes|Impostazioni|Instellingen
+wifi|Wi-Fi|WLAN|Wi-Fi|Wi-Fi|Wi-Fi|Wifi
+device|Device|Gerät|Appareil|Dispositivo|Dispositivo|Apparaat
+update|Update|Update|Mise à jour|Actualización|Aggiornamento|Update
+nav|Sections|Bereiche|Rubriques|Secciones|Sezioni|Onderdelen
+ok|OK|OK|OK|Aceptar|OK|OK
+cancel|Cancel|Abbrechen|Annuler|Cancelar|Annulla|Annuleren
+back|Back|Zurück|Retour|Atrás|Indietro|Terug
+del|Delete|Löschen|Supprimer|Eliminar|Elimina|Verwijderen
+load|Download|Herunterladen|Télécharger|Descargar|Scarica|Downloaden
+more|Show more|Mehr anzeigen|Afficher plus|Mostrar más|Mostra altri|Meer tonen
+again|Try again|Erneut versuchen|Réessayer|Reintentar|Riprova|Opnieuw proberen
+language|Language|Sprache|Langue|Idioma|Lingua|Taal
+conn|Connected|Verbunden|Connecté|Conectado|Connesso|Verbonden
+connecting|Connecting to the device …|Verbindung zum Gerät wird aufgebaut …|Connexion à l’appareil …|Conectando con el dispositivo …|Connessione al dispositivo …|Verbinding maken met het apparaat …
+lost|Connection lost|Verbindung unterbrochen|Connexion perdue|Conexión perdida|Connessione persa|Verbinding verbroken
+retry|Next attempt in {0} s|Nächster Versuch in {0} s|Prochain essai dans {0} s|Próximo intento en {0} s|Prossimo tentativo tra {0} s|Volgende poging over {0} s
+now|Connect now|Jetzt verbinden|Se connecter|Conectar ahora|Connetti ora|Nu verbinden
+hint|Is the device on, and are you in the same Wi-Fi network?|Ist das Gerät an und dieses Handy im selben WLAN?|L’appareil est-il allumé et sur le même réseau Wi-Fi ?|¿Está encendido el dispositivo y en la misma red Wi-Fi?|Il dispositivo è acceso e nella stessa rete Wi-Fi?|Staat het apparaat aan en in hetzelfde wifi-netwerk?
+pinT|Enter the PIN|PIN eingeben|Saisir le code PIN|Introducir el PIN|Inserire il PIN|Pincode invoeren
+pinX|{0} now shows a 6-digit PIN on its display.|{0} zeigt jetzt eine 6-stellige PIN auf dem Display.|{0} affiche maintenant un code à 6 chiffres.|{0} muestra ahora un PIN de 6 dígitos.|{0} mostra ora un PIN di 6 cifre.|{0} toont nu een pincode van 6 cijfers.
+pinBad|Wrong PIN|Falsche PIN|Code PIN incorrect|PIN incorrecto|PIN errato|Verkeerde pincode
+pinLock|Too many wrong attempts. Try again in {0} s.|Zu viele Fehlversuche. Weiter in {0} s.|Trop d’essais incorrects. Réessayer dans {0} s.|Demasiados intentos. Reintentar en {0} s.|Troppi tentativi errati. Riprovare tra {0} s.|Te veel pogingen. Opnieuw over {0} s.
+pinNew|Show the PIN again|PIN erneut anzeigen|Réafficher le code|Mostrar el PIN otra vez|Mostra di nuovo il PIN|Pincode opnieuw tonen
+lv0|Low radiation|Niedrige Strahlung|Rayonnement faible|Radiación baja|Radiazione bassa|Lage straling
+lv1|Slightly elevated|Leicht erhöht|Légèrement élevé|Ligeramente elevada|Leggermente elevata|Licht verhoogd
+lv2|High radiation|Hohe Strahlung|Rayonnement élevé|Radiación alta|Radiazione alta|Hoge straling
+lv3|Above the limit|Über dem Grenzwert|Au-dessus de la limite|Por encima del límite|Sopra il limite|Boven de grenswaarde
+lv4|Danger|Gefahr|Danger|Peligro|Pericolo|Gevaar
+rate|Dose rate|Dosisleistung|Débit de dose|Tasa de dosis|Rateo di dose|Dosistempo
+cpm|Counts per minute|Impulse pro Minute|Coups par minute|Cuentas por minuto|Conteggi al minuto|Tellen per minuut
+cps|Counts per second|Impulse pro Sekunde|Coups par seconde|Cuentas por segundo|Conteggi al secondo|Tellen per seconde
+unc|Uncertainty|Unsicherheit|Incertitude|Incertidumbre|Incertezza|Onzekerheid
+counts|Counts|Impulse|Coups|Cuentas|Conteggi|Tellen
+max|Maximum|Maximum|Maximum|Máximo|Massimo|Maximum
+total|Total dose|Gesamtdosis|Dose totale|Dosis total|Dose totale|Totale dosis
+ofLimit|{0} of the limit of {1}|{0} des Grenzwerts von {1}|{0} de la limite de {1}|{0} del límite de {1}|{0} del limite di {1}|{0} van de grenswaarde van {1}
+tube|Counter tube|Zählrohr|Tube compteur|Tubo contador|Tubo contatore|Telbuis
+int|Internal tube|Internes Zählrohr|Tube interne|Tubo interno|Tubo interno|Interne telbuis
+ext|External tube|Externes Zählrohr|Tube externe|Tubo externo|Tubo esterno|Externe telbuis
+volt|Tube voltage|Zählrohrspannung|Tension du tube|Tensión del tubo|Tensione del tubo|Buisspanning
+bat|Battery|Akku|Batterie|Batería|Batteria|Accu
+cyc|Charge cycles|Ladezyklen|Cycles de charge|Ciclos de carga|Cicli di carica|Laadcycli
+chg|charging|lädt|en charge|cargando|in carica|laadt op
+reset|Reset|Zurücksetzen|Remettre à zéro|Restablecer|Azzera|Wissen
+resetQ|Reset “{0}” to zero?|„{0}“ auf null setzen?|Remettre « {0} » à zéro ?|¿Poner a cero «{0}»?|Azzerare «{0}»?|“{0}” op nul zetten?
+resetX|This can’t be undone.|Das lässt sich nicht rückgängig machen.|Cette action est irréversible.|No se puede deshacer.|L’operazione è irreversibile.|Dit kan niet ongedaan worden gemaakt.
+trend|Count rate in CPM|Zählrate in CPM|Taux de comptage en CPM|Tasa de recuento en CPM|Tasso di conteggio in CPM|Telsnelheid in CPM
+nowX|now|jetzt|maintenant|ahora|ora|nu
+empty|The first value appears after one minute.|Der erste Wert erscheint nach einer Minute.|La première valeur s’affiche après une minute.|El primer valor aparece tras un minuto.|Il primo valore compare dopo un minuto.|De eerste waarde verschijnt na een minuut.
+alT|Radiation alarm|Strahlungsalarm|Alarme de rayonnement|Alarma de radiación|Allarme radiazioni|Stralingsalarm
+alR|{0} is above the limit of {1}.|{0} liegt über dem Grenzwert von {1}.|{0} dépasse la limite de {1}.|{0} supera el límite de {1}.|{0} supera il limite di {1}.|{0} ligt boven de grenswaarde van {1}.
+alD|The total dose of {0} is above the limit of {1}.|Die Gesamtdosis von {0} liegt über dem Grenzwert von {1}.|La dose totale de {0} dépasse la limite de {1}.|La dosis total de {0} supera el límite de {1}.|La dose totale di {0} supera il limite di {1}.|De totale dosis van {0} ligt boven de grenswaarde van {1}.
+alS|Silence|Stummschalten|Couper le son|Silenciar|Silenzia|Dempen
+alQ|silenced|stumm|son coupé|en silencio|silenziato|gedempt
+snd|Sound in this browser|Ton in diesem Browser|Son dans ce navigateur|Sonido en este navegador|Suono in questo browser|Geluid in deze browser
+sndX|Clicks and alarm|Klicken und Alarm|Clics et alarme|Clics y alarma|Clic e allarme|Klikken en alarm
+ttl|Value in the browser tab|Messwert im Browser-Tab|Valeur dans l’onglet|Valor en la pestaña|Valore nella scheda|Meetwaarde op het tabblad
+head|Head|Kopf|Tête|Cabeza|Testa|Hoofd
+upper|Upper body|Oberkörper|Haut du corps|Parte superior|Parte superiore|Bovenlichaam
+lower|Lower body|Unterkörper|Bas du corps|Parte inferior|Parte inferiore|Onderlichaam
+keyX|Share of the dose limit ({0}):|Anteil am Dosis-Grenzwert ({0}):|Part de la limite de dose ({0}) :|Parte del límite de dosis ({0}):|Quota del limite di dose ({0}):|Aandeel van de dosislimiet ({0}):
+org|Organs and tissues|Organe und Gewebe|Organes et tissus|Órganos y tejidos|Organi e tessuti|Organen en weefsels
+orgX|Share of the effective dose (ICRP 103) if the whole body is exposed evenly|Anteil an der effektiven Dosis (ICRP 103) bei gleichmäßiger Bestrahlung des ganzen Körpers|Part de la dose efficace (CIPR 103) pour une exposition uniforme du corps entier|Parte de la dosis efectiva (ICRP 103) si todo el cuerpo se irradia por igual|Quota della dose efficace (ICRP 103) se tutto il corpo è esposto in modo uniforme|Aandeel in de effectieve dosis (ICRP 103) bij gelijkmatige bestraling van het hele lichaam
+o0|Red bone marrow|Rotes Knochenmark|Moelle osseuse rouge|Médula ósea roja|Midollo osseo rosso|Rood beenmerg
+o1|Colon|Dickdarm|Côlon|Colon|Colon|Dikke darm
+o2|Lungs|Lunge|Poumons|Pulmones|Polmoni|Longen
+o3|Stomach|Magen|Estomac|Estómago|Stomaco|Maag
+o4|Breast|Brust|Sein|Mama|Mammella|Borst
+o5|Remaining tissues|Übrige Gewebe|Autres tissus|Resto de tejidos|Altri tessuti|Overige weefsels
+o6|Gonads|Keimdrüsen|Gonades|Gónadas|Gonadi|Geslachtsklieren
+o7|Bladder|Blase|Vessie|Vejiga|Vescica|Blaas
+o8|Oesophagus|Speiseröhre|Œsophage|Esófago|Esofago|Slokdarm
+o9|Liver|Leber|Foie|Hígado|Fegato|Lever
+o10|Thyroid|Schilddrüse|Thyroïde|Tiroides|Tiroide|Schildklier
+o11|Skin|Haut|Peau|Piel|Pelle|Huid
+o12|Bone surface|Knochenoberfläche|Surface osseuse|Superficie ósea|Superficie ossea|Botoppervlak
+o13|Brain|Gehirn|Cerveau|Cerebro|Cervello|Hersenen
+o14|Salivary glands|Speicheldrüsen|Glandes salivaires|Glándulas salivales|Ghiandole salivari|Speekselklieren
+pjD|At this rate, per day|Bei dieser Rate pro Tag|À ce débit, par jour|A este ritmo, por día|A questo ritmo, al giorno|In dit tempo per dag
+pjY|At this rate, per year|Bei dieser Rate pro Jahr|À ce débit, par an|A este ritmo, por año|A questo ritmo, all’anno|In dit tempo per jaar
+pjL|Dose limit reached in|Dosis-Grenzwert erreicht in|Limite de dose atteinte dans|Límite de dosis alcanzado en|Limite di dose raggiunto tra|Dosislimiet bereikt over
+med|An estimate, not a calibrated personal dosimeter.|Eine Abschätzung, kein geeichtes Personendosimeter.|Une estimation, pas un dosimètre personnel étalonné.|Es una estimación, no un dosímetro personal calibrado.|È una stima, non un dosimetro personale tarato.|Een schatting, geen geijkte persoonlijke dosimeter.
+dur|Duration|Dauer|Durée|Duración|Durata|Duur
+cntX|The longer the measurement, the more precise the mean value.|Je länger die Messung, desto genauer der Mittelwert.|Plus la mesure est longue, plus la moyenne est précise.|Cuanto más larga la medición, más precisa la media.|Più lunga è la misura, più precisa è la media.|Hoe langer de meting, hoe nauwkeuriger het gemiddelde.
+exp|Expected uncertainty: ± {0}|Erwartete Unsicherheit: ± {0}|Incertitude attendue : ± {0}|Incertidumbre esperada: ± {0}|Incertezza prevista: ± {0}|Verwachte onzekerheid: ± {0}
+sdLog|Log on the SD card|Protokoll auf der SD-Karte|Journal sur la carte SD|Registro en la tarjeta SD|Registro sulla scheda SD|Logboek op de SD-kaart
+sdNo|No SD card in the device|Keine SD-Karte im Gerät|Pas de carte SD dans l’appareil|No hay tarjeta SD|Nessuna scheda SD|Geen SD-kaart in het apparaat
+start|Start|Starten|Démarrer|Iniciar|Avvia|Starten
+stop|Stop|Stoppen|Arrêter|Detener|Ferma|Stoppen
+stopQ|Stop the measurement?|Messung stoppen?|Arrêter la mesure ?|¿Detener la medición?|Fermare la misura?|Meting stoppen?
+stopX|The values counted so far are kept.|Die bisher gezählten Werte bleiben erhalten.|Les valeurs déjà comptées sont conservées.|Los valores contados se conservan.|I valori contati finora restano.|De getelde waarden blijven bewaard.
+left|remaining|verbleibend|restant|restante|rimanente|resterend
+done|finished|fertig|terminé|terminado|terminato|klaar
+result|Result|Ergebnis|Résultat|Resultado|Risultato|Resultaat
+mean|Mean count rate|Mittlere Zählrate|Taux moyen|Tasa media|Tasso medio|Gemiddelde telsnelheid
+csv|Save as CSV|Als CSV speichern|Enregistrer en CSV|Guardar como CSV|Salva come CSV|Opslaan als CSV
+newC|New measurement|Neue Messung|Nouvelle mesure|Nueva medición|Nuova misura|Nieuwe meting
+cntDone|The timed count has finished.|Die Zeitmessung ist fertig.|Le comptage est terminé.|El conteo ha terminado.|Il conteggio è terminato.|De tijdmeting is klaar.
+date|Date|Datum|Date|Fecha|Data|Datum
+time|Time|Zeit|Temps|Tiempo|Tempo|Tijd
+calX|Compares the external tube with the internal one and determines its conversion factor.|Vergleicht das externe Zählrohr mit dem internen und bestimmt seinen Umrechnungsfaktor.|Compare le tube externe au tube interne et détermine son facteur de conversion.|Compara el tubo externo con el interno y determina su factor de conversión.|Confronta il tubo esterno con quello interno e ne determina il fattore di conversione.|Vergelijkt de externe telbuis met de interne en bepaalt de omrekeningsfactor.
+cal1|Connect the external tube and select its model.|Externes Zählrohr anschließen und Modell wählen.|Raccorder le tube externe et choisir son modèle.|Conectar el tubo externo y elegir el modelo.|Collegare il tubo esterno e scegliere il modello.|Externe telbuis aansluiten en model kiezen.
+cal2|Place both tubes side by side, at the same distance from a source. The stronger it is, the better.|Beide Zählrohre nebeneinander legen, gleich weit von einer Quelle entfernt. Je stärker sie ist, desto besser.|Placer les deux tubes côte à côte, à égale distance d’une source. Plus elle est forte, mieux c’est.|Colocar ambos tubos juntos, a la misma distancia de una fuente. Cuanto más fuerte, mejor.|Affiancare i due tubi, alla stessa distanza da una sorgente. Più è forte, meglio è.|Beide buizen naast elkaar leggen, even ver van een bron. Hoe sterker, hoe beter.
+cal3|Choose the duration. Don’t move anything until the end.|Dauer wählen. Bis zum Ende nichts bewegen.|Choisir la durée. Ne rien déplacer jusqu’à la fin.|Elegir la duración. No mover nada hasta el final.|Scegliere la durata. Non spostare nulla fino alla fine.|Duur kiezen. Tot het einde niets verplaatsen.
+calD|Duration per tube|Dauer pro Zählrohr|Durée par tube|Duración por tubo|Durata per tubo|Duur per telbuis
+calV|Takes twice as long if the tubes need different voltages.|Dauert doppelt so lange, wenn die Zählrohre verschiedene Spannungen brauchen.|Deux fois plus long si les tubes ont des tensions différentes.|Tarda el doble si los tubos necesitan tensiones distintas.|Dura il doppio se i tubi hanno tensioni diverse.|Duurt twee keer zo lang als de buizen verschillende spanningen nodig hebben.
+calS|Start calibration|Kalibrierung starten|Démarrer l’étalonnage|Iniciar calibración|Avvia calibrazione|Kalibratie starten
+settling|The tube voltage is settling …|Die Zählrohrspannung stellt sich ein …|La tension se stabilise …|La tensión se estabiliza …|La tensione si stabilizza …|De spanning stabiliseert …
+running|Both tubes are being compared.|Beide Zählrohre werden verglichen.|Comparaison des deux tubes.|Se comparan ambos tubos.|Confronto dei due tubi.|Beide buizen worden vergeleken.
+fac|Conversion factor|Umrechnungsfaktor|Facteur de conversion|Factor de conversión|Fattore di conversione|Omrekeningsfactor
+facU|per CPM|pro CPM|par CPM|por CPM|per CPM|per CPM
+facNew|New factor|Neuer Faktor|Nouveau facteur|Factor nuevo|Nuovo fattore|Nieuwe factor
+facOld|Factor in use|Verwendeter Faktor|Facteur utilisé|Factor en uso|Fattore in uso|Gebruikte factor
+diff|Difference|Abweichung|Écart|Diferencia|Differenza|Verschil
+apply|Apply|Übernehmen|Appliquer|Aplicar|Applica|Toepassen
+discard|Discard|Verwerfen|Rejeter|Descartar|Scarta|Weggooien
+calOk|The new factor is in use.|Der neue Faktor wird verwendet.|Le nouveau facteur est appliqué.|El factor nuevo está en uso.|Il nuovo fattore è in uso.|De nieuwe factor is in gebruik.
+calY|calibrated|kalibriert|étalonné|calibrado|calibrato|gekalibreerd
+calN|data sheet value|Datenblattwert|valeur du fabricant|valor de la hoja de datos|valore del datasheet|datasheetwaarde
+calR|Back to the data sheet value|Zurück zum Datenblattwert|Revenir à la valeur du fabricant|Volver al valor de la hoja de datos|Torna al valore del datasheet|Terug naar de datasheetwaarde
+calQ|The values measured so far are lost.|Die bisherigen Messwerte gehen verloren.|Les valeurs mesurées seront perdues.|Se pierden los valores medidos.|I valori misurati vanno persi.|De gemeten waarden gaan verloren.
+calF|The calibration failed|Kalibrierung fehlgeschlagen|Échec de l’étalonnage|La calibración ha fallado|Calibrazione non riuscita|Kalibratie mislukt
+wInternal|No pulses from the internal tube.|Keine Impulse vom internen Zählrohr.|Aucune impulsion du tube interne.|No hay pulsos del tubo interno.|Nessun impulso dal tubo interno.|Geen pulsen van de interne telbuis.
+wExternal|No pulses from the external tube. Is it connected?|Keine Impulse vom externen Zählrohr. Ist es angeschlossen?|Aucune impulsion du tube externe. Est-il raccordé ?|No hay pulsos del tubo externo. ¿Está conectado?|Nessun impulso dal tubo esterno. È collegato?|Geen pulsen van de externe telbuis. Is deze aangesloten?
+wCounts|Too few pulses. Measure longer or use a stronger source.|Zu wenige Impulse. Länger messen oder eine stärkere Quelle verwenden.|Trop peu d’impulsions. Mesurer plus longtemps ou avec une source plus forte.|Muy pocos pulsos. Medir más tiempo o con una fuente más fuerte.|Troppo pochi impulsi. Misurare più a lungo o con una sorgente più forte.|Te weinig pulsen. Langer meten of een sterkere bron gebruiken.
+wRange|The factor isn’t plausible. Were both tubes in the same field?|Der Faktor ist nicht plausibel. Waren beide Zählrohre im selben Feld?|Facteur non plausible. Les deux tubes étaient-ils dans le même champ ?|El factor no es plausible. ¿Estaban ambos tubos en el mismo campo?|Il fattore non è plausibile. I due tubi erano nello stesso campo?|De factor is niet plausibel. Lagen beide buizen in hetzelfde veld?
+calDone|The calibration has finished.|Die Kalibrierung ist fertig.|L’étalonnage est terminé.|La calibración ha terminado.|La calibrazione è terminata.|De kalibratie is klaar.
+custom|Custom tube|Eigenes Zählrohr|Tube personnalisé|Tubo propio|Tubo personalizzato|Eigen telbuis
+logNo|No logs yet|Noch keine Protokolle|Aucun journal|Aún no hay registros|Ancora nessun registro|Nog geen logboeken
+delQ|Delete {0}?|{0} löschen?|Supprimer {0} ?|¿Eliminar {0}?|Eliminare {0}?|{0} verwijderen?
+delX|The file is deleted for good.|Die Datei wird endgültig gelöscht.|Le fichier sera définitivement supprimé.|El archivo se borrará definitivamente.|Il file viene eliminato definitivamente.|Het bestand wordt definitief verwijderd.
+used|{0} of {1} used|{0} von {1} belegt|{0} utilisés sur {1}|{0} de {1} usados|{0} di {1} usati|{0} van {1} gebruikt
+loading|Loading …|Wird geladen …|Chargement …|Cargando …|Caricamento …|Laden …
+sDisp|Display|Display|Écran|Pantalla|Display|Display
+sMeas|Measurement|Messung|Mesure|Medición|Misura|Meting
+sAlarm|Alarms|Alarme|Alarmes|Alarmas|Allarmi|Alarmen
+sSound|Sound and light|Ton und Licht|Son et lumière|Sonido y luz|Suono e luce|Geluid en licht
+sGen|General|Allgemein|Général|General|Generale|Algemeen
+sPage|This page|Diese Seite|Cette page|Esta página|Questa pagina|Deze pagina
+sPageX|Only stored in this browser|Nur in diesem Browser gespeichert|Enregistré dans ce navigateur uniquement|Solo se guarda en este navegador|Salvato solo in questo browser|Alleen in deze browser opgeslagen
+bright|Brightness|Helligkeit|Luminosité|Brillo|Luminosità|Helderheid
+timeout|Switch the display off after|Display ausschalten nach|Éteindre l’écran après|Apagar la pantalla tras|Spegni il display dopo|Display uitschakelen na
+never|never|nie|jamais|nunca|mai|nooit
+view|Main view|Hauptansicht|Vue principale|Vista principal|Vista principale|Hoofdweergave
+v0|Ring|Ring|Anneau|Anillo|Anello|Ring
+v1|Needle|Zeiger|Aiguille|Aguja|Lancetta|Wijzer
+accent|Accent colour|Akzentfarbe|Couleur d’accent|Color de acento|Colore d’accento|Accentkleur
+c0|Violet|Violett|Violet|Violeta|Viola|Violet
+c1|Blue|Blau|Bleu|Azul|Blu|Blauw
+c2|Cyan|Cyan|Cyan|Cian|Ciano|Cyaan
+c3|Green|Grün|Vert|Verde|Verde|Groen
+c4|Yellow|Gelb|Jaune|Amarillo|Giallo|Geel
+c5|Orange|Orange|Orange|Naranja|Arancione|Oranje
+c6|Red|Rot|Rouge|Rojo|Rosso|Rood
+c7|Pink|Pink|Rose|Rosa|Rosa|Roze
+flip|Turn the display by 180°|Display um 180° drehen|Tourner l’écran de 180°|Girar la pantalla 180°|Ruota il display di 180°|Display 180° draaien
+saveP|Power saving|Energiesparen|Économie d’énergie|Ahorro de energía|Risparmio energetico|Energiebesparing
+avg|Averaging|Mittelung|Moyenne|Promedio|Media|Middeling
+a0|Automatic|Automatisch|Automatique|Automático|Automatica|Automatisch
+a1|Fast (5 s)|Schnell (5 s)|Rapide (5 s)|Rápido (5 s)|Veloce (5 s)|Snel (5 s)
+a2|Normal (60 s)|Normal (60 s)|Normale (60 s)|Normal (60 s)|Normale (60 s)|Normaal (60 s)
+a3|Slow (180 s)|Langsam (180 s)|Lente (180 s)|Lento (180 s)|Lenta (180 s)|Langzaam (180 s)
+input|Measure with|Messen mit|Mesurer avec|Medir con|Misura con|Meten met
+i0|Internal|Intern|Interne|Interno|Interno|Intern
+i1|External|Extern|Externe|Externo|Esterno|Extern
+model|Model of the external tube|Modell des externen Zählrohrs|Modèle du tube externe|Modelo del tubo externo|Modello del tubo esterno|Model van de externe telbuis
+cDead|Dead time|Totzeit|Temps mort|Tiempo muerto|Tempo morto|Dode tijd
+cVolts|Voltage|Spannung|Tension|Tensión|Tensione|Spanning
+unit|Dose unit|Dosiseinheit|Unité de dose|Unidad de dosis|Unità di dose|Dosiseenheid
+aRate|Limit for the dose rate|Grenzwert der Dosisleistung|Limite du débit de dose|Límite de la tasa de dosis|Limite del rateo di dose|Grenswaarde dosistempo
+aDose|Limit for the total dose|Grenzwert der Gesamtdosis|Limite de la dose totale|Límite de la dosis total|Limite della dose totale|Grenswaarde totale dosis
+sound|Click for every pulse|Klicken bei jedem Impuls|Clic à chaque impulsion|Clic en cada pulso|Clic a ogni impulso|Klik bij elke puls
+led|Flash for every pulse|Blitz bei jedem Impuls|Flash à chaque impulsion|Destello en cada pulso|Lampeggio a ogni impulso|Flits bij elke puls
+name|Name|Name|Nom|Nombre|Nome|Naam
+nameX|In Bluetooth and Wi-Fi the name stays {0}.|In Bluetooth und WLAN bleibt der Name {0}.|En Bluetooth et Wi-Fi, le nom reste {0}.|En Bluetooth y Wi-Fi el nombre sigue siendo {0}.|In Bluetooth e Wi-Fi il nome resta {0}.|In bluetooth en wifi blijft de naam {0}.
+langD|Language of the device|Sprache des Geräts|Langue de l’appareil|Idioma del dispositivo|Lingua del dispositivo|Taal van het apparaat
+time12|12-hour clock|12-Stunden-Uhr|Horloge 12 heures|Reloj de 12 horas|Orologio a 12 ore|12-uursklok
+bleX|Needed for the app|Wird für die App gebraucht|Nécessaire pour l’application|Necesario para la aplicación|Necessario per l’app|Nodig voor de app
+wOff|Off|Aus|Désactivé|Desactivado|Disattivato|Uit
+wOffX|This page is then no longer available.|Diese Seite ist dann nicht mehr erreichbar.|Cette page ne sera plus accessible.|Esta página dejará de estar disponible.|Questa pagina non sarà più raggiungibile.|Deze pagina is dan niet meer bereikbaar.
+wAp|Own network|Eigenes Netz|Réseau propre|Red propia|Rete propria|Eigen netwerk
+wApX|The device opens the network {0}. The password is on its display.|Das Gerät öffnet das Netz {0}. Das Passwort steht auf dem Display.|L’appareil ouvre le réseau {0}. Le mot de passe est à l’écran.|El dispositivo abre la red {0}. La contraseña está en la pantalla.|Il dispositivo apre la rete {0}. La password è sul display.|Het apparaat opent het netwerk {0}. Het wachtwoord staat op het display.
+wSta|Join a network|Mit einem Netz verbinden|Rejoindre un réseau|Conectarse a una red|Connetti a una rete|Verbinden met een netwerk
+wStaX|For example your Wi-Fi at home|Zum Beispiel mit deinem WLAN zu Hause|Par exemple votre Wi-Fi à la maison|Por ejemplo, tu Wi-Fi de casa|Per esempio la tua Wi-Fi di casa|Bijvoorbeeld je wifi thuis
+scan|Search for networks|Netze suchen|Rechercher des réseaux|Buscar redes|Cerca reti|Netwerken zoeken
+scanning|Searching …|Suche läuft …|Recherche …|Buscando …|Ricerca …|Zoeken …
+scan0|No network found.|Kein Netz gefunden.|Aucun réseau trouvé.|No se ha encontrado ninguna red.|Nessuna rete trovata.|Geen netwerk gevonden.
+ssid|Network name|Netzname|Nom du réseau|Nombre de la red|Nome della rete|Netwerknaam
+pass|Password|Passwort|Mot de passe|Contraseña|Password|Wachtwoord
+passN|The password needs at least 8 characters.|Das Passwort braucht mindestens 8 Zeichen.|Le mot de passe doit contenir au moins 8 caractères.|La contraseña necesita al menos 8 caracteres.|La password deve avere almeno 8 caratteri.|Het wachtwoord moet minstens 8 tekens hebben.
+passS|Show the password|Passwort anzeigen|Afficher le mot de passe|Mostrar la contraseña|Mostra la password|Wachtwoord tonen
+wQ|Change the Wi-Fi connection?|WLAN-Verbindung ändern?|Modifier la connexion Wi-Fi ?|¿Cambiar la conexión Wi-Fi?|Cambiare la connessione Wi-Fi?|Wifi-verbinding wijzigen?
+wQoff|This page loses the connection. Only the device or the app can switch Wi-Fi on again.|Diese Seite verliert die Verbindung. Einschalten geht dann nur am Gerät oder in der App.|Cette page perd la connexion. Seuls l’appareil ou l’application peuvent réactiver le Wi-Fi.|Esta página pierde la conexión. El Wi-Fi solo se reactiva en el dispositivo o en la aplicación.|Questa pagina perde la connessione. La Wi-Fi si riattiva solo dal dispositivo o dall’app.|Deze pagina verliest de verbinding. Wifi weer inschakelen kan alleen op het apparaat of in de app.
+wQap|This page loses the connection. Then join {0} and open {1}.|Diese Seite verliert die Verbindung. Danach mit {0} verbinden und {1} öffnen.|Cette page perd la connexion. Rejoindre ensuite {0} et ouvrir {1}.|Esta página pierde la conexión. Después, conectarse a {0} y abrir {1}.|Questa pagina perde la connessione. Poi collegarsi a {0} e aprire {1}.|Deze pagina verliest de verbinding. Maak daarna verbinding met {0} en open {1}.
+wQsta|This page loses the connection. Then join {0} and open {1} or the address on the display.|Diese Seite verliert die Verbindung. Danach mit {0} verbinden und {1} oder die Adresse auf dem Display öffnen.|Cette page perd la connexion. Rejoindre ensuite {0} et ouvrir {1} ou l’adresse affichée à l’écran.|Esta página pierde la conexión. Después, conectarse a {0} y abrir {1} o la dirección de la pantalla.|Questa pagina perde la connessione. Poi collegarsi a {0} e aprire {1} o l’indirizzo sul display.|Deze pagina verliest de verbinding. Maak daarna verbinding met {0} en open {1} of het adres op het display.
+wNext|Continue here|Hier geht es weiter|La suite ici|Continuar aquí|Continua qui|Hier gaat het verder
+change|Change|Ändern|Modifier|Cambiar|Cambia|Wijzigen
+active|active|aktiv|actif|activo|attivo|actief
+open|open|offen|ouvert|abierta|aperta|open
+addr|Address|Adresse|Adresse|Dirección|Indirizzo|Adres
+sig|Signal|Signal|Signal|Señal|Segnale|Signaal
+fw|Firmware|Firmware|Micrologiciel|Firmware|Firmware|Firmware
+hw|Hardware|Hardware|Matériel|Hardware|Hardware|Hardware
+rev|revision {0}|Revision {0}|révision {0}|revisión {0}|revisione {0}|revisie {0}
+sn|Serial number|Seriennummer|Numéro de série|Número de serie|Numero di serie|Serienummer
+up|Running for|Läuft seit|En marche depuis|En marcha desde hace|Acceso da|Actief sinds
+clock|Clock|Uhr|Horloge|Reloj|Orologio|Klok
+sync|Set to the time of this browser|Auf die Zeit dieses Browsers stellen|Régler sur l’heure de ce navigateur|Poner la hora de este navegador|Imposta l’ora di questo browser|Op de tijd van deze browser zetten
+synced|The clock is set.|Die Uhr ist gestellt.|L’horloge est réglée.|El reloj está en hora.|L’orologio è impostato.|De klok is gelijkgezet.
+flash|Flash memory|Flash-Speicher|Mémoire flash|Memoria flash|Memoria flash|Flashgeheugen
+heap|Free memory|Freier Speicher|Mémoire libre|Memoria libre|Memoria libera|Vrij geheugen
+heapM|lowest {0}|minimal {0}|minimum {0}|mínimo {0}|minimo {0}|laagste {0}
+sd|SD card|SD-Karte|Carte SD|Tarjeta SD|Scheda SD|SD-kaart
+sd0|none|keine|aucune|ninguna|nessuna|geen
+sd2|not readable|nicht lesbar|illisible|ilegible|non leggibile|niet leesbaar
+cpu|Processor load|Prozessorlast|Charge du processeur|Carga del procesador|Carico del processore|Processorbelasting
+core|Core {0}|Kern {0}|Cœur {0}|Núcleo {0}|Core {0}|Kern {0}
+find|Find the device|Gerät finden|Trouver l’appareil|Encontrar el dispositivo|Trova il dispositivo|Apparaat zoeken
+findX|Beeps and flashes for a few seconds|Piept und blinkt einige Sekunden|Sonne et clignote quelques secondes|Pita y parpadea unos segundos|Suona e lampeggia per alcuni secondi|Piept en knippert enkele seconden
+restart|Restart|Neu starten|Redémarrer|Reiniciar|Riavvia|Opnieuw starten
+restQ|Restart the device?|Gerät neu starten?|Redémarrer l’appareil ?|¿Reiniciar el dispositivo?|Riavviare il dispositivo?|Apparaat opnieuw starten?
+restX|Total dose and counts start again from zero.|Gesamtdosis und Impulse beginnen wieder bei null.|La dose totale et les coups repartent de zéro.|La dosis total y las cuentas vuelven a cero.|Dose totale e conteggi ripartono da zero.|Totale dosis en tellen beginnen weer bij nul.
+offB|Switch off|Ausschalten|Éteindre|Apagar|Spegni|Uitschakelen
+offQ|Switch the device off?|Gerät ausschalten?|Éteindre l’appareil ?|¿Apagar el dispositivo?|Spegnere il dispositivo?|Apparaat uitschakelen?
+offX|Only its button can switch it on again.|Einschalten geht nur mit der Taste am Gerät.|Seul son bouton permet de le rallumer.|Solo se enciende con su botón.|Si riaccende solo con il suo pulsante.|Inschakelen kan alleen met de knop op het apparaat.
+offD|The device is switched off.|Das Gerät ist ausgeschaltet.|L’appareil est éteint.|El dispositivo está apagado.|Il dispositivo è spento.|Het apparaat is uitgeschakeld.
+fac0|Factory settings|Werkseinstellungen|Réglages d’usine|Ajustes de fábrica|Impostazioni di fabbrica|Fabrieksinstellingen
+facQ|Restore the factory settings?|Werkseinstellungen wiederherstellen?|Rétablir les réglages d’usine ?|¿Restablecer los ajustes de fábrica?|Ripristinare le impostazioni di fabbrica?|Fabrieksinstellingen herstellen?
+facX|All settings, calibrations and Wi-Fi data are deleted, but not the SD logs.|Alle Einstellungen, Kalibrierungen und WLAN-Daten werden gelöscht, die SD-Protokolle nicht.|Les réglages, étalonnages et données Wi-Fi sont effacés, mais pas les journaux SD.|Se borran los ajustes, calibraciones y datos Wi-Fi, pero no los registros SD.|Impostazioni, calibrazioni e dati Wi-Fi vengono cancellati, i registri SD no.|Alle instellingen, kalibraties en wifi-gegevens worden gewist, de SD-logboeken niet.
+upCur|Installed: GeigerOS {0}|Installiert: GeigerOS {0}|Installé : GeigerOS {0}|Instalado: GeigerOS {0}|Installato: GeigerOS {0}|Geïnstalleerd: GeigerOS {0}
+upX|Choose a firmware file (.gmz) for the {0}.|Firmware-Datei (.gmz) für das {0} auswählen.|Choisir un fichier .gmz pour le {0}.|Elegir un archivo .gmz para el {0}.|Scegliere un file .gmz per il {0}.|Kies een firmwarebestand (.gmz) voor de {0}.
+upPick|Choose or drop a file|Datei auswählen oder hier ablegen|Choisir ou déposer un fichier|Elegir o soltar un archivo|Scegliere o trascinare un file|Bestand kiezen of hier neerzetten
+upWeb|The device’s own network has no internet. Download new versions beforehand:|Im eigenen Netz des Geräts fehlt das Internet. Neue Versionen vorher herunterladen:|Le réseau de l’appareil n’a pas d’accès à Internet. Télécharger d’abord les nouvelles versions :|La red del dispositivo no tiene internet. Descarga antes las versiones nuevas:|La rete del dispositivo non ha internet. Scaricare prima le nuove versioni:|Het netwerk van het apparaat heeft geen internet. Download nieuwe versies vooraf:
+upFor|For|Für|Pour|Para|Per|Voor
+ver|Version|Version|Version|Versión|Versione|Versie
+size|Size|Größe|Taille|Tamaño|Dimensione|Grootte
+vNew|newer|neuer|plus récente|más nueva|più recente|nieuwer
+vSame|already installed|bereits installiert|déjà installée|ya instalada|già installata|al geïnstalleerd
+vOld|older|älter|plus ancienne|más antigua|precedente|ouder
+fits|suitable|passend|compatible|compatible|compatibile|geschikt
+fitN|not suitable|nicht passend|incompatible|no compatible|non compatibile|niet geschikt
+upGo|Install GeigerOS {0}|GeigerOS {0} installieren|Installer GeigerOS {0}|Instalar GeigerOS {0}|Installa GeigerOS {0}|GeigerOS {0} installeren
+upKeep|Settings are kept. Don’t switch the device off.|Einstellungen bleiben erhalten. Gerät nicht ausschalten.|Les réglages sont conservés. Ne pas éteindre l’appareil.|Los ajustes se conservan. No apagar el dispositivo.|Le impostazioni restano. Non spegnere il dispositivo.|Instellingen blijven bewaard. Apparaat niet uitschakelen.
+upBat|The battery is low. Connect the charger first.|Der Akku ist schwach. Zuerst das Ladegerät anschließen.|Batterie faible. Brancher d’abord le chargeur.|Batería baja. Conectar primero el cargador.|Batteria scarica. Collegare prima il caricatore.|De accu is bijna leeg. Sluit eerst de oplader aan.
+upSend|Transferring the file|Datei wird übertragen|Transfert du fichier|Transfiriendo el archivo|Trasferimento del file|Bestand wordt overgedragen
+upCheck|The file is being checked …|Datei wird geprüft …|Vérification du fichier …|Comprobando el archivo …|Controllo del file …|Bestand wordt gecontroleerd …
+upWait|The device restarts …|Das Gerät startet neu …|L’appareil redémarre …|El dispositivo se reinicia …|Il dispositivo si riavvia …|Het apparaat start opnieuw …
+upOk|GeigerOS {0} is installed|GeigerOS {0} ist installiert|GeigerOS {0} est installé|GeigerOS {0} está instalado|GeigerOS {0} è installato|GeigerOS {0} is geïnstalleerd
+upNo|The update failed|Update fehlgeschlagen|Échec de la mise à jour|La actualización ha fallado|Aggiornamento non riuscito|Update mislukt
+upBack|The new version didn’t start properly. GeigerOS {0} is still running.|Die neue Version ist nicht richtig gestartet. Es läuft weiter GeigerOS {0}.|La nouvelle version n’a pas démarré correctement. GeigerOS {0} reste actif.|La versión nueva no arrancó bien. Sigue activo GeigerOS {0}.|La nuova versione non si è avviata bene. Resta attivo GeigerOS {0}.|De nieuwe versie is niet goed gestart. GeigerOS {0} blijft actief.
+e|That didn’t work ({0}).|Das hat nicht geklappt ({0}).|Cela n’a pas fonctionné ({0}).|No ha funcionado ({0}).|Non ha funzionato ({0}).|Dat is niet gelukt ({0}).
+e.range|This value is not allowed.|Dieser Wert ist nicht erlaubt.|Cette valeur n’est pas autorisée.|Este valor no está permitido.|Questo valore non è consentito.|Deze waarde is niet toegestaan.
+e.card|The SD card can’t be read or written.|Die SD-Karte ist nicht lesbar oder beschreibbar.|Carte SD illisible ou protégée.|No se puede leer ni escribir la tarjeta SD.|Scheda SD non leggibile o non scrivibile.|De SD-kaart is niet leesbaar of beschrijfbaar.
+e.state|Not possible at the moment.|Im Moment nicht möglich.|Impossible pour le moment.|No es posible en este momento.|Al momento non è possibile.|Op dit moment niet mogelijk.
+e.busy|The device is busy. Try again.|Das Gerät ist beschäftigt. Noch einmal versuchen.|L’appareil est occupé. Réessayer.|El dispositivo está ocupado. Reintentar.|Il dispositivo è occupato. Riprovare.|Het apparaat is bezig. Probeer het opnieuw.
+e.auth|The login has expired.|Die Anmeldung ist abgelaufen.|La session a expiré.|La sesión ha caducado.|L’accesso è scaduto.|De aanmelding is verlopen.
+e.wifi|The Wi-Fi search failed.|WLAN-Suche fehlgeschlagen.|La recherche Wi-Fi a échoué.|La búsqueda de redes ha fallado.|Ricerca Wi-Fi non riuscita.|Zoeken naar wifi mislukt.
+e.timeout|The device doesn’t answer.|Das Gerät antwortet nicht.|L’appareil ne répond pas.|El dispositivo no responde.|Il dispositivo non risponde.|Het apparaat antwoordt niet.
+e.offline|No connection to the device.|Keine Verbindung zum Gerät.|Pas de connexion à l’appareil.|Sin conexión con el dispositivo.|Nessuna connessione al dispositivo.|Geen verbinding met het apparaat.
+e.package|This is not a GMZ firmware file.|Das ist keine GMZ-Firmware-Datei.|Ce n’est pas un fichier GMZ.|No es un archivo de firmware GMZ.|Non è un file firmware GMZ.|Dit is geen GMZ-firmwarebestand.
+e.model|This firmware is for another model.|Diese Firmware ist für ein anderes Modell.|Ce fichier est destiné à un autre modèle.|Este firmware es para otro modelo.|Questo firmware è per un altro modello.|Deze firmware is voor een ander model.
+e.revision|This firmware is for another board revision.|Diese Firmware ist für eine andere Platinenrevision.|Ce fichier est destiné à une autre révision de carte.|Este firmware es para otra revisión de la placa.|Questo firmware è per un’altra revisione della scheda.|Deze firmware is voor een andere printrevisie.
+e.size|The file is incomplete.|Die Datei ist unvollständig.|Le fichier est incomplet.|El archivo está incompleto.|Il file è incompleto.|Het bestand is onvolledig.
+e.checksum|The file is damaged. Download it again.|Die Datei ist beschädigt. Noch einmal herunterladen.|Le fichier est endommagé. Le télécharger à nouveau.|El archivo está dañado. Descargarlo de nuevo.|Il file è danneggiato. Scaricarlo di nuovo.|Het bestand is beschadigd. Download het opnieuw.
+e.interrupted|The transfer was interrupted.|Die Übertragung wurde unterbrochen.|Le transfert a été interrompu.|La transferencia se interrumpió.|Il trasferimento è stato interrotto.|De overdracht is onderbroken.
+`;
+
+// ---------------------------------------------------------------------------
+// Basics
+// ---------------------------------------------------------------------------
+const root = document.documentElement, $ = id => document.getElementById(id);
+const Q = new URLSearchParams(location.search);
+let DEMO = false;
+// <demo> make_web.py leaves out these parts
+DEMO = Q.has('demo') || location.protocol === 'file:';
+// </demo>
+const CALM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+// Storage may be blocked, e.g. in private windows
+const box = s => ({
+  get(k) { try { return s().getItem('gmz.' + k); } catch (e) { return null; } },
+  set(k, v) { try { v == null ? s().removeItem('gmz.' + k) : s().setItem('gmz.' + k, v); } catch (e) {} }
+});
+const store = box(() => localStorage), session = box(() => sessionStorage);
+
+const texts = {};
+{
+  const r = TEXT.trim().split('\n').map(l => l.split('|'));
+  // In the firmware the rows are languages, which can be compressed better
+  if (r.length === 7) r[0].forEach((k, i) => { texts[k] = r.slice(1).map(x => x[i]); });
+  else for (const [k, ...v] of r) texts[k] = v;
+}
+let L = LANGS.indexOf(Q.get('lang') || store.get('lang'));
+if (L < 0) L = LANGS.indexOf((navigator.languages || [navigator.language]).map(x => x.slice(0, 2).toLowerCase()).find(x => LANGS.includes(x)));
+if (L < 0) L = 0;
+const t = (k, ...a) => ((texts[k] || [k])[L]).replace(/\{(\d)\}/g, (m, i) => a[i]).replace(/ ([:;!?»…%])/g, '\u00a0$1').replace(/« /g, '«\u00a0');
+
+// h('button.btn', {onclick}, 'text', child) - texts always become text nodes, never HTML
+const SVG = 'http://www.w3.org/2000/svg';
+function make(ns, tag, p, c) {
+  const [name, ...cls] = tag.split('.');
+  const e = ns ? document.createElementNS(ns, name) : document.createElement(name);
+  if (cls.length) e.setAttribute('class', cls.join(' '));
+  if (name === 'button') e.type = name;
+  if (name === 'svg') e.setAttribute('aria-hidden', 'true');  // the meaning is always in the text
+  for (const k in p) {
+    const v = p[k];
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) e[k] = v;
+    else if (k === 'value' || k === 'checked') e[k] = v;
+    else if (k === 'style') e.style.cssText = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  e.append(...c.flat(9).filter(x => x != null && x !== false));
+  return e;
+}
+const h = (tag, p, ...c) => make(null, tag, p, c);
+const sv = (tag, p, ...c) => make(SVG, tag, p, c);
+const ic = n => sv('svg.ic', null, sv('use', { href: '#i-' + n }));
+const btn = (text, onclick, cls = '', icon) => h('button.btn' + cls, { onclick }, icon && ic(icon), text);
+const pick = (e, cls, on) => e.classList.toggle(cls, !!on);
+
+// --- Numbers and units. Values from the device are always in µSv and µSv/h ---
+const NF = {};
+const num = (v, d = 0) => (NF[d] = NF[d] || new Intl.NumberFormat(LANGS[L], { minimumFractionDigits: d, maximumFractionDigits: d })).format(v);
+const pct = (v, d = 0) => num(v, d) + ([1, 2, 3].includes(L) ? '\u00a0%' : '%');
+const parse = s => { s = String(s).trim().replace(',', '.'); return s === '' ? NaN : Number(s); };
+const rem = () => !!S.set && S.set.unit === 1;
+function scaled(v) {
+  const u = rem() ? ['mRem', 'Rem'] : ['µSv', 'mSv', 'Sv'];
+  let i = 0;
+  if (rem()) v *= .1;
+  while (v >= 999.5 && i < u.length - 1) { v /= 1000; i++; }
+  return [v, u[i], i];
+}
+function doseParts(v, perHour) {
+  const [n, u, i] = scaled(v || 0);
+  const d = n >= 99.95 ? 0 : n >= 9.995 ? 1 : n >= .9995 ? 2 : i ? 3 : (rem() || !perHour) ? 4 : 3;
+  return [num(n, d), u + (perHour ? '/h' : '')];
+}
+const dose = v => doseParts(v).join('\u00a0'), rate = v => doseParts(v, 1).join('\u00a0');
+const limit = (v, perHour) => { const [n, u] = scaled(v); return num(n, n % 1 ? (rem() ? 1 : 2) : 0) + '\u00a0' + u + (perHour ? '/h' : ''); };
+const bytes = n => n < 1024 ? num(n) + ' B' : n < 1048576 ? num(n / 1024, n < 10240 ? 1 : 0) + ' KB' : num(n / 1048576, 1) + ' MB';
+const mb = n => n >= 1024 ? num(n / 1024, 1) + ' GB' : num(n) + ' MB';
+const two = n => String(n).padStart(2, '0');
+const mmss = s => (s = Math.max(0, Math.round(s)), s >= 3600 ? Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) : two(Math.floor(s / 60))) + ':' + two(s % 60);
+function span(s) {  // 3 d 4 h
+  const u = [[31557600, ['y', 'J', 'a', 'a', 'a', 'j'][L]], [86400, ['d', 'd', 'j', 'd', 'g', 'd'][L]], [3600, 'h'], [60, 'min'], [1, 's']];
+  const i = Math.max(0, u.findIndex(x => s >= x[0])), a = Math.floor(s / u[i][0]);
+  if (s < 1) return '0 s';
+  const b = u[i + 1] && a < 100 ? Math.floor(s % u[i][0] / u[i + 1][0]) : 0;
+  return num(a) + '\u00a0' + u[i][1] + (b ? ' ' + b + '\u00a0' + u[i + 1][1] : '');
+}
+const nb = s => String(s).replace(/-/g, '\u2011');  // keeps names like GMZ-06 in one line
+const localNow = () => Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+// The device keeps local time as seconds since 1970, so it is shown as if it was UTC
+const clock = (s, o) => new Intl.DateTimeFormat(LANGS[L], { timeZone: 'UTC', hour12: !!(S.set && S.set.time12), ...o }).format(new Date(s * 1000));
+
+// ---------------------------------------------------------------------------
+// State and connection
+// ---------------------------------------------------------------------------
+const S = { conn: 'connecting', id: {}, set: null, live: null, info: {}, count: null, cal: null, hour: [], rec: [], muted: false };
+const seconds = [];  // live values of the last minutes: {t, cpm, err, rate}
+const FLAG = { ext: 1, charge: 2, sd: 4, alarm: 8, count: 16, cal: 32, sound: 64, wifi: 128 };
+const flag = f => !!S.live && !!(S.live.flags & f);
+
+let shell = null, view = null, gate = null;
+const emit = (name, arg) => { for (const o of [shell, view, gate]) if (o && o[name]) o[name](arg); };
+
+const fail = (code, sec) => Object.assign(new Error(code), { code, sec });
+const errText = e => { const c = e && e.code || 'error'; return texts['e.' + c] ? t('e.' + c) : t('e', c); };
+function toast(text, bad) {
+  const e = h('div' + (bad ? '.bad' : ''), null, text);
+  $('toast').append(e);
+  setTimeout(() => e.remove(), bad ? 6000 : 3500);
+}
+const oops = e => { if (!e || e.code !== 'offline') toast(errText(e), 1); };
+
+const link = {
+  ws: null, queue: [], cur: null, n: 0, tries: 0, ready: false, last: 0, next: 0, hold: false,
+  token: DEMO ? 'demo' : store.get('token'),
+
+  // One command at a time, the others wait. Resolves with the answer or rejects with {code, sec}
+  cmd(cmd, p, ms = 7000) {
+    return new Promise((ok, no) => {
+      if (!this.ws || this.ws.readyState !== 1 || (!this.ready && cmd !== 'hello' && cmd !== 'auth')) return no(fail('offline'));
+      if (this.queue.length > 20) return no(fail('busy'));
+      this.queue.push({ m: { id: ++this.n, cmd, ...p }, ok, no, ms });
+      this.pump();
+    });
+  },
+  pump() {
+    if (this.cur || !this.queue.length) return;
+    const c = this.cur = this.queue.shift();
+    c.timer = setTimeout(() => this.done(c, fail('timeout')), c.ms);
+    try { this.ws.send(JSON.stringify(c.m)); } catch (e) { this.done(c, fail('offline')); }
+  },
+  done(c, err, r) {
+    if (c !== this.cur) return;
+    clearTimeout(c.timer);
+    this.cur = null;
+    err ? c.no(err) : c.ok(r);
+    this.pump();
+  },
+  message(m) {
+    if (m.ev) return this.ready && event(m);
+    const c = this.cur;
+    // "busy" may come without an id
+    if (!c || (m.id != null && m.id !== c.m.id)) return;
+    m.ok ? this.done(c, null, m) : this.done(c, fail(m.err || 'error', m.wait));
+  },
+
+  open() {
+    clearTimeout(this.timer);
+    if (this.ws || this.hold) return;
+    let ws;
+    try { ws = DEMO ? new Demo() : new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws'); }
+    catch (e) { return this.later(); }
+    this.ws = ws;
+    this.next = 0;
+    if (S.conn !== 'lost') S.conn = 'connecting';
+    this.guard = setTimeout(() => this.drop(ws), 7000);
+    ws.onopen = () => { clearTimeout(this.guard); this.last = Date.now(); this.login(); };
+    ws.onmessage = e => {
+      if (ws !== this.ws) return;
+      this.last = Date.now();
+      let m;
+      try { m = JSON.parse(e.data); } catch (x) { return; }
+      this.message(m);
+    };
+    ws.onclose = () => this.drop(ws);
+    emit('conn');
+  },
+  drop(ws = this.ws) {
+    if (!ws || ws !== this.ws) return;
+    clearTimeout(this.guard);
+    ws.onopen = ws.onmessage = ws.onclose = null;
+    try { ws.close(); } catch (e) {}
+    this.ws = null;
+    this.ready = false;
+    const waiting = [this.cur, ...this.queue];
+    this.cur = null;
+    this.queue = [];
+    for (const c of waiting) if (c) { clearTimeout(c.timer); c.no(fail('offline')); }
+    this.later();
+  },
+  later() {  // reconnects after 1, 2, 3 ... 15 s
+    S.conn = 'lost';
+    if (this.hold) return emit('conn');
+    const s = [1, 2, 3, 5, 8, 12, 15][Math.min(this.tries++, 6)];
+    this.next = Date.now() + s * 1000;
+    clearTimeout(this.timer);
+    this.timer = setTimeout(() => this.open(), s * 1000);
+    emit('conn');
+  },
+  soon() {  // the user or the browser has a reason to try again now
+    if (this.ws) { if (this.ready && Date.now() - this.last > 4000) this.drop(); else return; }
+    this.tries = 0;
+    this.open();
+  },
+
+  async login() {
+    try {
+      if (this.token) {
+        try { return await this.start(await this.cmd('auth', { token: this.token })); }
+        catch (e) {
+          if (e.code !== 'auth' || e.sec) throw e;
+          this.setToken(null);
+        }
+      }
+      S.id = await this.cmd('hello');
+      this.pin(0);
+    } catch (e) {
+      if (e.code === 'auth') this.pin(e.sec || 60);
+      else this.drop();
+    }
+  },
+  pin(sec) {
+    S.conn = 'pin';
+    this.tries = 0;
+    gateUp(gatePin, sec);
+    emit('conn');
+  },
+  setToken(v) { this.token = v; if (!DEMO) store.set('token', v); },
+  async start(r) {
+    if (r.token) this.setToken(r.token);
+    this.ready = true;
+    this.tries = 0;
+    S.conn = 'ok';
+    if (r.hw) S.id = r;
+    try {
+      await this.cmd('time', { t: localNow() }).catch(() => {});
+      await loadSettings();
+      await loadInfo();
+      S.hour = (await this.cmd('history')).cpm || [];
+    } catch (e) {
+      if (e.code === 'offline' || !S.set) return this.drop();
+    }
+    if (!this.ready) return;
+    if (afterUpdate()) return;
+    gateDown();
+    if (!shell) build();
+    emit('conn');
+    emit('sync');
+    emit('start');
+  }
+};
+
+const loadSettings = async () => { S.set = (await link.cmd('get')).set; theme(); };
+const loadInfo = async () => { S.info = await link.cmd('info'); if (S.info.hw) S.id = { ...S.id, ...S.info }; };
+let reload;
+function event(m) {
+  if (m.ev === 'live') return live(m);
+  if (m.ev === 'set') {  // changed on the device or by another client
+    clearTimeout(reload);
+    reload = setTimeout(() => loadSettings().then(() => emit('sync')).catch(() => {}), 250);
+  }
+  if (m.ev === 'count') getCount().then(() => { if (route()[0] !== 'count') toast(t('cntDone')); }).catch(() => {});
+  if (m.ev === 'cal') getCal().then(() => { if (route()[0] !== 'cal') toast(t('calDone')); }).catch(() => {});
+  if (m.ev === 'alarm') {
+    S.muted = false;
+    const a = navigator.userActivation;
+    if (navigator.vibrate && (!a || a.hasBeenActive)) navigator.vibrate([300, 150, 300]);
+  }
+}
+const getCount = async () => { setCount(await link.cmd('count.get')); };
+function setCount(c) {
+  S.count = c;
+  c.at = Date.now() - c.s * 1000;
+  c.base = S.live ? S.live.counts - c.counts : 0;
+  emit('count');
+}
+const getCal = async () => { S.cal = await link.cmd('cal.get'); emit('cal'); };
+async function setKey(key, value) {
+  const old = S.set[key];
+  S.set[key] = value;
+  if (key === 'accent') theme();
+  try {
+    await link.cmd('set', { key, value });
+    if (['input', 'tube', 'factor', 'cFactor'].includes(key)) await loadSettings();
+  } catch (e) {
+    S.set[key] = old;
+    theme();
+    oops(e);
+  }
+  emit('sync');
+}
+
+function live(l) {
+  l.t = Date.now();
+  S.live = l;
+  seconds.push({ t: l.t, cpm: l.cpm, err: l.err, rate: l.rate });
+  if (seconds.length > 400) seconds.splice(0, 60);
+  if (!flag(FLAG.alarm)) S.muted = false;
+  if (flag(FLAG.count)) {
+    const c = S.count;
+    if (!c || c.state !== 'running') { if (!link.queue.length) getCount().catch(() => {}); }
+    else if (l.counts >= c.base) S.rec.push([Math.round((l.t - c.at) / 1000), Math.round(l.cpm), l.counts - c.base, l.rate]);
+  }
+  root.style.setProperty('--lv', 'var(--l' + clamp(l.level, 0, 4) + ')');
+  pick(root, 'alarm', flag(FLAG.alarm));
+  pulses(l.cps);
+  emit('live', l);
+}
+
+// The device sends values every second. If they stop, the connection is dead even if the browser hasn't noticed
+setInterval(() => {
+  if (link.ready && !link.hold && Date.now() - link.last > (link.cur && link.cur.ms > 9000 ? 25000 : 8000)) link.drop();
+  if (S.conn !== 'ok') emit('tick');
+}, 1000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) link.soon(); });
+addEventListener('pageshow', e => { if (e.persisted) link.soon(); });
+addEventListener('online', () => link.soon());
+
+// --- Accent colours, same order as the setting "accent": gradient, light tone, text on the gradient ---
+const ACCENTS = ['4f46e5 7c3aed c026d3 c4b5fd fff', '1d4ed8 2563eb 4f46e5 93c5fd fff', '22d3ee 06b6d4 38bdf8 67e8f9 07060f', '34d399 10b981 a3e635 6ee7b7 07060f',
+  'facc15 eab308 fbbf24 fde047 07060f', 'fb923c f97316 fb7185 fdba74 07060f', 'b91c1c dc2626 e11d48 fca5a5 fff', 'be185d db2777 c026d3 f9a8d4 fff'].map(x => x.split(' ').map(c => '#' + c));
+let AC = ACCENTS[0];
+function theme() {
+  AC = ACCENTS[S.set && S.set.accent] || ACCENTS[0];
+  ['--a1', '--a2', '--a3', '--al', '--on'].forEach((n, i) => root.style.setProperty(n, AC[i]));
+}
+
+// ---------------------------------------------------------------------------
+// Pulses: the counts of the last second are spread over the next one, as click, cloud chamber track and light
+// ---------------------------------------------------------------------------
+let audio = null, soundOn = store.get('sound') === '1', noise;
+function wake() {  // browsers only start audio after a touch or click
+  if (!soundOn) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume();
+  } catch (e) {}
+}
+addEventListener('pointerdown', wake);
+addEventListener('keydown', wake);
+function click(at) {
+  if (!noise) {
+    noise = audio.createBuffer(1, 220, 44100);
+    const d = noise.getChannelData(0);
+    for (let i = 0; i < 220; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 34);
+  }
+  const s = audio.createBufferSource(), g = audio.createGain();
+  s.buffer = noise;
+  g.gain.value = .55;
+  s.connect(g).connect(audio.destination);
+  s.start(at);
+}
+function tone(at) {
+  const o = audio.createOscillator(), g = audio.createGain();
+  o.type = 'triangle';
+  o.frequency.value = 880;
+  g.gain.setValueAtTime(.0001, at);
+  g.gain.linearRampToValueAtTime(.25, at + .02);
+  g.gain.setValueAtTime(.25, at + .32);
+  g.gain.linearRampToValueAtTime(.0001, at + .4);
+  o.connect(g).connect(audio.destination);
+  o.start(at);
+  o.stop(at + .42);
+}
+function pulses(n) {
+  const k = Math.min(n, 40), loud = soundOn && audio && audio.state === 'running';
+  if (loud && flag(FLAG.alarm) && !S.muted) tone(audio.currentTime + .05);
+  for (let i = 0; i < k; i++) {
+    const d = Math.random();
+    if (loud) click(audio.currentTime + d);
+    if (!document.hidden && i < 14) setTimeout(() => emit('pulse'), d * 1000);
+  }
+}
+
+// Particle tracks as in a cloud chamber: droplets along the path of a particle, which spread and fade
+function chamber(canvas) {
+  let tracks = [], raf = 0;
+  const c = canvas.getContext('2d');
+  function frame(now) {
+    const k = Math.min(devicePixelRatio || 1, 2), w = canvas.clientWidth, H = canvas.clientHeight;
+    if (canvas.width !== Math.round(w * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(H * k); }
+    c.setTransform(k, 0, 0, k, 0, 0);
+    c.clearRect(0, 0, w, H);
+    tracks = tracks.filter(x => now - x.t < x.life);
+    for (const x of tracks) {
+      const age = (now - x.t) / x.life, n = Math.min(x.p.length, (now - x.t) / x.speed * x.p.length);
+      c.globalAlpha = x.a * (1 - age) * (1 - age);
+      c.fillStyle = x.c;
+      for (let i = 0; i < n; i++) {
+        const p = x.p[i], z = p[4] * (1 + age * 1.5);
+        c.fillRect(p[0] * w + p[2] * age, p[1] * H + p[3] * age, z, z);
+      }
+    }
+    raf = tracks.length && canvas.isConnected ? requestAnimationFrame(frame) : 0;
+  }
+  return () => {
+    if (CALM || tracks.length > 16) return;
+    const kind = Math.random(), p = [];
+    let x = Math.random(), y = Math.random(), a = Math.random() * 6.3, bend = 0;
+    // Mostly electrons with winding paths, some short dense tracks, a few straight ones of muons
+    const [n, step, curl, thick, alpha] = kind < .72 ? [60 + Math.random() * 60, .0075, .05, 1.1, .75] : kind < .88 ? [34, .0032, .004, 2.2, .95] : [130, .009, 0, 1.2, .6];
+    if (kind >= .88) { x = .5 - Math.cos(a) * .6; y = .5 - Math.sin(a) * .6; a += (Math.random() - .5) * .5; }
+    for (let i = 0; i < n; i++) {
+      bend = bend * .94 + (Math.random() - .5) * curl;
+      a += bend;
+      x += Math.cos(a) * step;
+      y += Math.sin(a) * step;
+      p.push([x + (Math.random() - .5) * .004 * thick, y + (Math.random() - .5) * .004 * thick, (Math.random() - .5) * 9, (Math.random() - .5) * 9, thick * (.7 + Math.random() * .8)]);
+    }
+    tracks.push({ p, t: performance.now(), life: 1900 + Math.random() * 900, speed: 130, a: alpha, c: kind >= .72 && kind < .88 ? '#fde68a' : Math.random() < .5 ? AC[3] : '#ffffff' });
+    if (!raf) raf = requestAnimationFrame(frame);
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Digits drawn with strokes. Changed ones are drawn anew
+// ---------------------------------------------------------------------------
+const GLYPH = {
+  0: 'M4.6 1h2.8A3.6 3.6 0 0 1 11 4.6v10.8A3.6 3.6 0 0 1 7.4 19H4.6A3.6 3.6 0 0 1 1 15.4V4.6A3.6 3.6 0 0 1 4.6 1z',
+  1: 'M4 4.2 8 1v18',
+  2: 'M1 4.6A3.6 3.6 0 0 1 4.6 1h2.8A3.6 3.6 0 0 1 11 4.6v1.6A3.6 3.6 0 0 1 7.4 9.8H4.6A3.6 3.6 0 0 0 1 13.4V19h10',
+  3: 'M1 1h6.4A3.6 3.6 0 0 1 11 4.6v1.6A3.6 3.6 0 0 1 7.4 9.8H4.5h2.9A3.6 3.6 0 0 1 11 13.4v2A3.6 3.6 0 0 1 7.4 19H1',
+  4: 'M1.5 1v6.7a3 3 0 0 0 3 3H11M9 5.5V19',
+  5: 'M10.5 1H2.6A1.1 1.1 0 0 0 1.5 2.1v6.9h5.9A3.6 3.6 0 0 1 11 12.6v2.8A3.6 3.6 0 0 1 7.4 19H1',
+  6: 'M10 1H5.6A4.6 4.6 0 0 0 1 5.6v9.8A3.6 3.6 0 0 0 4.6 19h2.8a3.6 3.6 0 0 0 3.6-3.6v-2.6a3.6 3.6 0 0 0-3.6-3.6H1.2',
+  7: 'M1 1h10v2.7L5 19',
+  8: 'M4.6 1h2.8A3.6 3.6 0 0 1 11 4.6v1.6a3.6 3.6 0 0 1-3.6 3.6H4.6A3.6 3.6 0 0 1 1 6.2V4.6A3.6 3.6 0 0 1 4.6 1zM4.6 9.8h2.8A3.6 3.6 0 0 1 11 13.4v2A3.6 3.6 0 0 1 7.4 19H4.6A3.6 3.6 0 0 1 1 15.4v-2a3.6 3.6 0 0 1 3.6-3.6z',
+  9: 'M2 19h4.4A4.6 4.6 0 0 0 11 14.4V4.6A3.6 3.6 0 0 0 7.4 1H4.6A3.6 3.6 0 0 0 1 4.6v2.6a3.6 3.6 0 0 0 3.6 3.6h6.2',
+  '.': 'M1.5 18.3v.7', ',': 'M1.7 18.3 1 21', ':': 'M2 6.3v.7M2 13.3v.7', '-': 'M2 10h8'
+};
+function digits(glow) {
+  const el = sv('svg.dg', null);
+  let old = '', nodes = [];
+  return {
+    el, set(text) {
+      if (text === old) return;
+      let x = 0;
+      const same = text.length === old.length;
+      nodes = [...text].map((ch, i) => {
+        const w = '.,'.includes(ch) ? 6.5 : ch === ':' ? 8 : '0123456789-'.includes(ch) ? 16.5 : 7;
+        let g = same && old[i] === ch ? nodes[i] : null;
+        if (!g) {
+          const d = GLYPH[ch] || '';
+          g = sv('g', null, glow && sv('path.hz', { d }), sv('path' + (CALM ? '' : '.n'), { d, pathLength: 1 }));
+          if (same) nodes[i].replaceWith(g);  // the others stay, otherwise they would be animated again
+        }
+        g.setAttribute('transform', `translate(${x})`);
+        x += w;
+        return g;
+      });
+      el.setAttribute('viewBox', `-1 -1.5 ${Math.max(0, x - 2.5)} 23`);
+      if (!same) el.replaceChildren(...nodes);
+      el.classList.toggle('lg', text.length > 5);
+      old = text;
+    }
+  };
+}
+
+// Ring of fine ticks that light up with the progress
+let rings = 0;
+function ring() {
+  const id = 'm' + ++rings, m = sv('circle', { cx: 100, cy: 100, r: 90, pathLength: 360 }), d = digits(), c = h('div.c');
+  const el = h('div.ring', null, sv('svg', { viewBox: '0 0 200 200' }, sv('mask', { id }, m),
+    sv('circle', { cx: 100, cy: 100, r: 90, pathLength: 360 }), sv('g', { mask: `url(#${id})` }, sv('circle.f', { cx: 100, cy: 100, r: 90, pathLength: 360 }))), h('div.c', null, d.el, c));
+  c.className = '';
+  return {
+    el, set(part, text, label) {
+      m.style.strokeDasharray = part > 0 ? part * 360 + ' 999' : '0 999';
+      d.set(text);
+      if (c.textContent !== label) c.textContent = label;
+    }
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Chart: one series over time, optionally with an uncertainty band
+// data: {x0, x1, p: [[x, y, band]], bars, now, gap, tick: x => label, ticks: [x], tip: p => [lines]}
+// ---------------------------------------------------------------------------
+function chart(label) {
+  const cv = h('canvas'), cur = h('i.cur'), tip = h('div.tip'), el = h('div.chart', { role: 'img', tabindex: 0, 'aria-label': label }, cv, cur, tip);
+  let d = null, W = 0, X, at = -1;
+  const l = 46, r = 12, top = 12, bottom = 24;
+  function draw() {
+    const H = el.clientHeight, k = Math.min(devicePixelRatio || 1, 2);
+    W = el.clientWidth;
+    if (!W || !d) return;
+    cv.width = W * k;
+    cv.height = H * k;
+    const c = cv.getContext('2d'), base = H - bottom;
+    c.scale(k, k);
+    c.font = '12px system-ui,sans-serif';
+    const peak = Math.max(d.min || 1, ...d.p.map(p => p[1] + (p[2] || 0))) * 1.08;
+    let step = 10 ** Math.floor(Math.log10(peak / 3));
+    step *= [1, 2, 5, 10].find(m => peak / (step * m) <= 4);
+    const max = Math.ceil(peak / step) * step, Y = v => base - v / max * (base - top);
+    X = x => l + (x - d.x0) / (d.x1 - d.x0) * (W - l - r);
+    c.textBaseline = 'middle';
+    c.textAlign = 'right';
+    for (let v = 0; v <= max + step / 9; v += step) {
+      const y = Math.round(Y(v)) + .5;
+      c.fillStyle = 'rgba(172,160,255,' + (v ? .13 : .34) + ')';
+      c.fillRect(l, y - .5, W - l - r, 1);
+      c.fillStyle = '#aaa5c6';
+      c.fillText(num(v, step < 1 ? 1 : 0), l - 9, y);
+    }
+    c.textAlign = 'center';
+    for (const x of d.ticks) {
+      const s = d.tick(x), m = c.measureText(s).width / 2;
+      c.fillText(s, clamp(X(x), l + m - 6, W - m - 2), H - 9);
+    }
+    const g = c.createLinearGradient(0, top, 0, base);
+    g.addColorStop(0, AC[3] + '66');
+    g.addColorStop(1, AC[3] + '05');
+    if (d.bars) {
+      const w = Math.max(1.5, (W - l - r) / (d.x1 - d.x0) - 2);
+      for (const p of d.p) {
+        const y = Y(p[1]), x = X(p[0]) - w / 2;
+        c.fillStyle = g;
+        c.fillRect(x, y, w, base - y);
+        c.fillStyle = AC[3];
+        c.fillRect(x, y - 1, w, 2);
+      }
+    } else {
+      // Runs without interruption
+      const runs = [];
+      let run = null, last = -1e99;
+      for (const p of d.p) {
+        if (!run || p[0] - last > (d.gap || 1e99)) runs.push(run = []);
+        run.push(p);
+        last = p[0];
+      }
+      c.lineJoin = 'round';
+      for (const q of runs) {
+        const line = (f, back) => (back ? [...q].reverse() : q).forEach((p, i) => c[i || back ? 'lineTo' : 'moveTo'](X(p[0]), Y(f(p))));
+        if (q[0][2] != null) {
+          c.beginPath();
+          line(p => p[1] + p[2]);
+          line(p => Math.max(0, p[1] - p[2]), 1);
+          c.fillStyle = AC[3] + '26';
+          c.fill();
+        }
+        c.beginPath();
+        line(p => p[1]);
+        c.strokeStyle = AC[3];
+        c.lineWidth = 2;
+        c.stroke();
+        c.lineTo(X(q[q.length - 1][0]), base);
+        c.lineTo(X(q[0][0]), base);
+        c.fillStyle = g;
+        c.fill();
+      }
+      if (d.now) {  // the latest value
+        const p = d.p[d.p.length - 1];
+        if (p) {
+          c.fillStyle = AC[3] + '40';
+          c.beginPath(); c.arc(X(p[0]), Y(p[1]), 8, 0, 7); c.fill();
+          c.fillStyle = '#fff';
+          c.beginPath(); c.arc(X(p[0]), Y(p[1]), 3, 0, 7); c.fill();
+        }
+      }
+    }
+    point();
+  }
+  function point() {
+    const p = d && d.p[at];
+    cur.style.display = tip.style.display = p ? 'block' : 'none';
+    if (!p) return;
+    const x = X(p[0]), [a, ...b] = d.tip(p);
+    cur.style.left = x + 'px';
+    tip.replaceChildren(h('b', null, a), ...b.map(s => h('div', null, s)));
+    tip.style.left = clamp(x > W / 2 ? x - tip.offsetWidth - 12 : x + 12, 0, W - tip.offsetWidth) + 'px';
+  }
+  el.onpointermove = el.onpointerdown = e => {
+    if (!d || !X) return;
+    const x = e.clientX - el.getBoundingClientRect().left;
+    let best = 1e9;
+    at = -1;
+    d.p.forEach((p, i) => { const z = Math.abs(X(p[0]) - x); if (z < best) { best = z; at = i; } });
+    point();
+  };
+  el.onpointerleave = el.onblur = () => { at = -1; point(); };
+  el.onkeydown = e => {
+    const s = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!s || !d) return;
+    e.preventDefault();
+    at = clamp((at < 0 ? d.p.length : at) + s, 0, d.p.length - 1);
+    point();
+  };
+  new ResizeObserver(draw).observe(el);
+  return { el, set(x) { d = x; draw(); } };
+}
+
+// <demo>
+// ---------------------------------------------------------------------------
+// Simulated device for ?demo. ?demo=45 sets the dose rate in µSv/h, ?demo=pin asks for the PIN 123456,
+// &x=20 lets timed counts and calibrations run 20 times as fast
+// ---------------------------------------------------------------------------
+const FACTORS = [.005732, .00177, .007746, .0004, .04];
+const sim = {
+  field: parseFloat(Q.get('demo')) || .13, x: parseFloat(Q.get('x')) || 1, fw: '2.0.0', sd: 1, off: false, pin: Q.get('demo') === 'pin',
+  up: 5025, counts: 1894, dose: .1093, max: .213, ring: [], calib: {}, cnt: { state: 'idle', min: 0, s: 0, counts: 0, cpm: 0, err: 1, rate: 0, file: '' }, cal: { state: 'idle' },
+  wifi: { mode: 'ap', ssid: 'GMZ-9003776', ip: '192.168.4.1', connected: true },
+  set: { name: 'GMZ-9003776', lang: 1, unit: 0, time12: false, avg: 0, input: 0, tube: 0, cDead: 500, cVolts: 450, cFactor: .04, sound: true, led: true, alarmRate: 30, alarmDose: 35,
+    bright: 90, timeout: 10, accent: 0, flip: false, view: 0, save: false, ble: true, wifi: 1, ssid: '' },
+  files: [1, 2, 3, 7].map(i => ({ name: `TimingCount00000${i}.txt`, size: [18240, 9120, 240310, 1530][i % 4] })),
+  id: () => ({ proto: 1, hw: 'GMZ-06', rev: 2, fw: sim.fw, sn: '9003776', name: sim.set.name, flash: 16 })
+};
+function poisson(m) {
+  if (m > 40) return Math.max(0, Math.round(m + Math.sqrt(m) * Math.sqrt(-2 * Math.log(1 - Math.random())) * Math.cos(6.283 * Math.random())));
+  let n = 0;
+  for (let p = Math.random(), e = Math.exp(-m); p > e; n++) p *= Math.random();
+  return n;
+}
+const simFactor = () => sim.set.input ? sim.calib[sim.set.tube] || (sim.set.tube === 4 ? sim.set.cFactor : FACTORS[sim.set.tube]) : .005644;
+const simCps = () => sim.field / (sim.set.input ? FACTORS[sim.set.tube] : .005644) / 60;
+if (DEMO) for (let i = 340; i > 0; i--) {  // the last minutes
+  const n = poisson(simCps());
+  sim.ring = [...sim.ring, n].slice(-60);
+  const a = sim.ring.reduce((x, y) => x + y, 0), cpm = a * 60 / sim.ring.length;
+  if (i < 280) seconds.push({ t: Date.now() - i * 1000, cpm, err: a ? 1 / Math.sqrt(a) : 1, rate: cpm * simFactor() });
+}
+
+class Demo {
+  constructor() {
+    this.readyState = 0;
+    if (sim.off) return void setTimeout(() => this.onclose && this.onclose(), 300);
+    setTimeout(() => { this.readyState = 1; if (this.onopen) this.onopen(); }, 60);
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  close() { clearInterval(this.timer); this.readyState = 3; if (this.onclose) this.onclose(); }
+  out(o) { if (this.readyState === 1 && this.onmessage) this.onmessage({ data: JSON.stringify(o) }); }
+  send(text) {
+    const m = JSON.parse(text);
+    setTimeout(() => {
+      let r;
+      try { r = this.run(m.cmd, m) || {}; } catch (e) { r = { err: String(e.message || e) }; }
+      this.out({ id: m.id, ok: !r.err || typeof r.err === 'number', ...r });
+    }, m.cmd === 'wifi.scan' ? 1500 : 25);
+  }
+  reboot(ms) { sim.off = true; setTimeout(() => this.close(), 300); if (ms) setTimeout(() => { sim.off = false; sim.up = 0; }, ms); }
+  tick() {
+    const s = sim, n = poisson(simCps()), f = simFactor();
+    s.up++;
+    s.counts += n;
+    s.ring.push(n);
+    if (s.ring.length > 60) s.ring.shift();
+    const sum = s.ring.reduce((a, b) => a + b, 0), cpm = sum * 60 / s.ring.length, r = cpm * f;
+    s.dose += n * f / 60;
+    s.max = Math.max(s.max, r);
+    const c = s.cnt, k = s.cal;
+    if (c.state === 'running') {
+      c.s += s.x;
+      c.counts += s.x === 1 ? n : poisson(simCps() * s.x);
+      c.cpm = c.counts * 60 / c.s;
+      c.err = c.counts ? 1 / Math.sqrt(c.counts) : 1;
+      c.rate = c.cpm * f;
+      if (c.s >= c.min * 60) { c.s = c.min * 60; c.state = 'done'; this.out({ ev: 'count' }); }
+    }
+    if (k.state === 'settling' || k.state === 'running') {
+      k.s += s.x;
+      const all = k.min * 60, e = s.field / FACTORS[s.set.tube] / 60 * .94, i = s.field / .005644 / 60;
+      if (k.s > 0) {
+        k.state = 'running';
+        k.a += poisson(i * s.x);
+        k.b += poisson(e * s.x);
+        k.int = k.a * 60 / k.s;
+        k.ext = k.b * 60 / k.s;
+      }
+      k.progress = Math.round(clamp(k.s / all, 0, 1) * 100);
+      k.left = Math.max(0, all - k.s);
+      if (k.s >= all) {
+        k.factor = .005644 * k.a / k.b;
+        k.err = 2 * Math.sqrt(1 / k.a + 1 / k.b);
+        k.state = k.a < 400 || k.b < 400 ? 'failed' : 'done';
+        k.why = k.state === 'failed' ? 'counts' : '';
+        this.out({ ev: 'cal' });
+      }
+    }
+    const alarm = r >= s.set.alarmRate || s.dose >= s.set.alarmDose;
+    if (alarm && !s.alarm) this.out({ ev: 'alarm', rate: r, dose: s.dose });
+    s.alarm = alarm;
+    this.out({
+      ev: 'live', flags: s.set.input | (s.sd === 1) << 2 | alarm << 3 | (c.state === 'running') << 4 | (k.state === 'running') << 5 | s.set.sound << 6 | 128,
+      bat: 84, level: r >= 100 && r >= s.set.alarmRate ? 4 : r >= s.set.alarmRate ? 3 : r >= 3 ? 2 : r >= .3 ? 1 : 0,
+      cpm: Math.round(cpm), counts: s.counts, rate: r, dose: s.dose, max: s.max, volts: s.set.input ? [400, 400, 450, 450, s.set.cVolts][s.set.tube] : 450, cps: n, err: sum ? 1 / Math.sqrt(sum) : 1
+    });
+  }
+  run(cmd, m) {
+    const s = sim, no = e => { throw Error(e); };
+    switch (cmd) {
+      case 'hello': return s.id();
+      case 'auth': if (s.pin && m.pin !== '123456') no('auth'); s.pin = false; return { token: 'demo', ...s.id() };
+      case 'get': return { set: { ...s.set, factor: s.calib[s.set.tube] || (s.set.tube === 4 ? s.set.cFactor : FACTORS[s.set.tube]), calibrated: !!s.calib[s.set.tube] } };
+      case 'set':
+        if (m.key === 'factor') { m.value === null ? delete s.calib[s.set.tube] : s.calib[s.set.tube] = m.value; return; }
+        if (!(m.key in s.set)) no('range');
+        if (m.key === 'tube' || m.key === 'input') s.ring = [];
+        s.set[m.key] = m.value;
+        return void this.out({ ev: 'set', key: m.key });
+      case 'info': return { ...s.id(), uptime: s.up, cycles: 12.4, heap: 142e3 + Math.random() * 9e3 | 0, heapMin: 118432, cpu0: 21 + Math.random() * 14 | 0, cpu1: 38 + Math.random() * 22 | 0, sd: s.sd, sdMB: 30436, sdUsed: 212,
+        vbat: 4.02, ip: '192.168.4.1', rssi: 0, time: localNow(), tested: true, tubes: ['SBM-20', 'SBM-19 / STS-6', '15 mm (type B)', 'Ludlum 44-9', 'Custom'] };
+      case 'reset': return void (s[m.what] = 0);
+      case 'history': return { cpm: Array.from({ length: 60 }, (x, i) => poisson(simCps() * 60 * (1 + .25 * Math.sin(i / 9)))) };
+      case 'count.start': s.cnt = { state: 'running', min: m.min, s: 0, counts: 0, cpm: 0, err: 1, rate: 0, file: m.sd ? 'TimingCount000008.txt' : '' };
+        if (m.sd) s.files.push({ name: s.cnt.file, size: m.min * 1100 });
+        return;
+      case 'count.stop': s.cnt.state = 'done'; return { ...s.cnt };
+      case 'count.get': return { ...s.cnt };
+      case 'cal.start': s.cal = { state: 'settling', why: '', min: m.min, s: -5 * s.x, a: 0, b: 0, int: 0, ext: 0, progress: 0, left: m.min * 60, factor: 0, err: 1 }; return;
+      case 'cal.get': return { ...s.cal };
+      case 'cal.apply': s.calib[s.set.tube] = s.cal.factor; s.cal = { state: 'idle' }; return;
+      case 'cal.stop': s.cal = { state: 'idle' }; return;
+      case 'files': return { files: s.files.slice(m.skip || 0), more: false };
+      case 'file.delete': s.files = s.files.filter(f => f.name !== m.name); return;
+      case 'wifi.get': return { ...s.wifi };
+      case 'wifi.scan': return { nets: [{ ssid: 'Laboratory', rssi: -48, open: false }, { ssid: 'Guest', rssi: -63, open: true }, { ssid: '<b>Näher & Co</b>', rssi: -81, open: false }] };
+      case 'wifi': s.wifi = { ...s.wifi, mode: m.mode, ssid: m.ssid || s.wifi.ssid }; return void this.reboot(4000);
+      case 'restart': case 'factory': return void this.reboot(5000);
+      case 'off': return void this.reboot(0);
+    }
+  }
+  static log(name) {
+    let n = 0, r = [], f = .0056;
+    for (let i = 1; i <= 600; i++) { n += poisson(.4 * (1 + 3 * Math.exp(-(((i - 330) / 60) ** 2)))); r.push([i, Math.round(n * 60 / i), n, (n * 60 / i * f).toFixed(3).replace('.', ',')].join('\t')); }
+    return `General data:\r\nFile name: /GMZ_Data/TimingCountLogs/${name}\r\nStart date: 14/03/26 (DD/MM/YY)\r\nStart time: 10/12/40 (HH/MM/SS)\r\nDose unit: uSv/h\r\nCounting tube voltage: 450V\r\n`
+      + `Counting tube type: Internal\r\nCounting tube model: J305 80 mm\r\nTime unit: s\r\n\r\nTime\tCPM\tCounts\tDose\r\n${r.join('\r\n')}\r\n\r\nEnd time: 10/22/40 (HH/MM/SS)\r\nAvg. CPM: ${(n / 10).toFixed(2).replace('.', ',')}\r\nRuntime: 10,00 min\r\n`;
+  }
+}
+
+// </demo>
+
+// --- The two HTTP requests ----------------------------------------------------
+async function getLog(name) {
+  if (DEMO) return new Blob([Demo.log(name)]);
+  const r = await fetch('/log?name=' + encodeURIComponent(name), { headers: { 'X-Token': link.token }, cache: 'no-store' }).catch(() => { throw fail('offline'); });
+  if (!r.ok) throw fail(r.status === 401 || r.status === 403 ? 'auth' : 'card');
+  return r.blob();
+}
+// Resolves with {ok} or {err}. {lost} if the connection broke after everything had been sent
+function upload(file, progress) {
+  if (DEMO) return (async () => { for (let i = 0; i <= 40; i++) { progress(i / 40); await wait(90); } await wait(900); sim.fw = (await readPackage(file)).ver; link.ws && link.ws.reboot(5000); return { ok: true }; })();
+  return new Promise(done => {
+    const x = new XMLHttpRequest();
+    let all = false;
+    x.open('POST', '/update');
+    x.setRequestHeader('X-Token', link.token);
+    x.setRequestHeader('Content-Type', 'application/octet-stream');
+    x.upload.onprogress = e => progress(e.loaded / file.size);
+    x.upload.onload = () => { all = true; progress(1); };
+    x.onload = () => {
+      let r = null;
+      try { r = JSON.parse(x.responseText); } catch (e) {}
+      done(r && (r.ok || r.err) ? r : { err: x.status === 401 || x.status === 403 ? 'auth' : x.status || 'interrupted' });
+    };
+    x.onerror = x.onabort = () => done(all ? { lost: true } : { err: 'interrupted' });
+    x.send(file);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Overlay: connecting, PIN, update
+// ---------------------------------------------------------------------------
+function gateUp(make, arg) {
+  const g = $('gate'), cv = h('canvas', { 'aria-hidden': 'true' }), spawn = chamber(cv);
+  if (gate) gate.close();
+  let on = true;
+  (function drift() { if (on) { spawn(); setTimeout(drift, 250 + Math.random() * 900); } })();
+  const c = h('div.gc');
+  gate = make(c, arg) || {};
+  gate.close = () => { on = false; };
+  g.replaceChildren(cv, c);
+  g.hidden = false;
+  $('app').inert = true;
+  document.title = 'GMZ';
+  if (gate.focus) gate.focus();
+}
+function gateDown() {
+  if (!gate) return;
+  gate.close();
+  gate = null;
+  $('gate').hidden = true;
+  $('gate').replaceChildren();
+  $('app').inert = false;
+}
+const logo = () => sv('svg', { width: 64, height: 64 }, sv('use', { href: '#i-logo' }));
+const langBox = again => h('label.lang', null, ic('lang'), h('span.sr', null, t('language')),
+  h('select', { onchange: e => { L = +e.target.value; for (const k in NF) delete NF[k]; store.set('lang', LANGS[L]); root.lang = LANGS[L]; again(); } }, LANG_NAMES.map((n, i) => h('option', { value: i, selected: i === L }, n))));
+
+function gateConnect(c) {
+  const x = h('p.mu', { role: 'status' }), b = btn(t('now'), () => link.soon()), hint = h('p', null, t('hint'));
+  c.append(logo(), h('h1', null, 'GMZ'), x, hint, b);
+  const show = () => {
+    const lost = S.conn === 'lost';
+    x.textContent = lost ? t('lost') + '. ' + retryText() : t('connecting');
+    b.hidden = !lost;
+    hint.hidden = link.tries < 2;
+  };
+  show();
+  return { tick: show, conn: show };
+}
+const retryText = () => link.next ? t('retry', Math.max(0, Math.ceil((link.next - Date.now()) / 1000))) : '';
+
+function gatePin(c, sec) {
+  let until = sec ? Date.now() + sec * 1000 : 0, busy = false;
+  const ds = Array.from({ length: 6 }, () => digits());
+  const cells = ds.map(d => h('i', null, d.el));
+  const err = h('p.err', { role: 'alert' }), info = h('p', null, t('pinX', nb(S.id.name || S.id.hw || 'GMZ'))), fresh = btn(t('pinNew'), () => link.login());
+  const inp = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', 'aria-label': t('pinT') });
+  const show = () => ds.forEach((d, i) => { d.set(inp.value[i] || ''); pick(cells[i], 'on', i === Math.min(5, inp.value.length)); });
+  const lock = () => {
+    if (!until) return;
+    const s = Math.ceil((until - Date.now()) / 1000);
+    inp.disabled = fresh.disabled = info.hidden = s > 0;
+    err.textContent = s > 0 ? t('pinLock', s) : '';
+    if (s <= 0) { until = 0; link.login(); }
+  };
+  inp.oninput = async () => {
+    inp.value = inp.value.replace(/\D/g, '').slice(0, 6);
+    show();
+    if (inp.value.length < 6 || busy) return;
+    busy = true;
+    err.textContent = '';
+    try { await link.start(await link.cmd('auth', { pin: inp.value })); }
+    catch (e) {
+      if (e.sec) until = Date.now() + e.sec * 1000;
+      else err.textContent = e.code === 'auth' ? t('pinBad') : errText(e);
+      inp.value = '';
+      show();
+      lock();
+      inp.focus();
+    }
+    busy = false;
+  };
+  c.append(sv('svg.dev', { viewBox: '0 0 120 180', style: 'height:150px' }, sv('use', { href: '#i-dev' }), sv('path', { d: 'M36 88h4M45 88h4M54 88h4M63 88h4M72 88h4M81 88h4', stroke: '#fde68a', 'stroke-width': 4, 'stroke-linecap': 'round' })),
+    h('h1', null, t('pinT')), info, h('div.pin', null, inp, cells), err,
+    fresh, langBox(() => gateUp(gatePin, until ? (until - Date.now()) / 1000 : 0)));
+  show();
+  lock();
+  // Without a connection the PIN can't be sent. A new one appears after the next connection
+  return { tick: lock, conn() { if (S.conn === 'lost') gateUp(gateConnect); }, focus: () => inp.focus() };
+}
+
+// ---------------------------------------------------------------------------
+// Frame and navigation
+// ---------------------------------------------------------------------------
+const GROUPS = [['live'], ['dose'], ['count', 'cal', 'logs'], ['settings', 'wifi'], ['device', 'update']];
+const PAGES = GROUPS.flat();
+const lastIn = GROUPS.map(g => g[0]);
+const route = () => { const [p, ...a] = location.hash.slice(1).split('/'); return [PAGES.includes(p) ? p : 'live', decodeURIComponent(a.join('/'))]; };
+
+function build() {
+  root.lang = LANGS[L];
+  const status = h('span'), name = h('b'), sound = h('button.ib', { onclick: () => setSound(!soundOn) });
+  const fill = sv('rect', { x: 3, y: 3, height: 8, rx: 1.5, fill: 'currentColor', width: 0 }), bat = h('span.num');
+  const batBox = h('span.bat', null, sv('svg', { viewBox: '0 0 28 14', fill: 'none', stroke: 'currentColor', 'stroke-width': 1.3 },
+    sv('rect', { x: 1, y: 1, width: 23, height: 12, rx: 3.5 }), sv('path', { d: 'M26.5 5v4', 'stroke-linecap': 'round' }), fill), bat);
+  const ck = h('span.ck.num'), links = [];
+  const mark = (a, on) => on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+  const nav = h('nav.rail', { 'aria-label': t('nav') }, h('div.logo', null, sv('svg', null, sv('use', { href: '#i-logo' })), h('span', null, 'GeigerOS')),
+    GROUPS.map((g, i) => {
+      const a = h('a.g', { href: '#' + lastIn[i] }, ic(g[0]), h('span', null, t(['live', 'doseS', 'measure', 'settings', 'device'][i])));
+      links.push(p => { const on = g.includes(p); if (on) lastIn[i] = p; a.href = '#' + lastIn[i]; mark(a, on); });
+      return [a, g.map((p, j) => { const w = h('a.w' + (j || i < 2 ? '' : '.gap'), { href: '#' + p }, ic(p), h('span', null, t(p))); links.push(q => mark(w, p === q)); return w; })];
+    }));
+  const alarm = h('div.note', { id: 'alarm', hidden: true }), alText = h('span'), alHead = h('b');
+  const alBtn = btn(t('alS'), () => { S.muted = true; paintAlarm(); link.cmd('silence').catch(e => { S.muted = false; oops(e); }); }, '', 'mute');
+  alarm.append(ic('bell'), h('span', { role: 'alert' }, alHead, h('br'), alText), alBtn);
+  const lost = h('div.note', { hidden: true, role: 'status' }), lostText = h('span');
+  lost.append(ic('warn'), lostText, btn(t('now'), () => link.soon()));
+  const page = h('main', { id: 'page' });
+  $('app').replaceChildren(nav, h('div.main', null, h('header.top', null, h('span.lg', null, sv('svg', { width: 32, height: 32 }, sv('use', { href: '#i-logo' }))),
+    h('div.nm', null, name, h('span.st', null, h('i.dot'), status)), ck, batBox, sound), alarm, lost, page));
+
+  function paintAlarm() {
+    const on = flag(FLAG.alarm), l = S.live;
+    alarm.hidden = !on;
+    if (!on) return;
+    pick(alarm, 'q', S.muted);
+    alBtn.hidden = S.muted;
+    const head = t('alT') + (S.muted ? ' (' + t('alQ') + ')' : '');
+    if (alHead.textContent !== head) alHead.textContent = head;
+    alText.textContent = l.rate >= S.set.alarmRate || l.dose < S.set.alarmDose ? t('alR', rate(l.rate), limit(S.set.alarmRate, 1)) : t('alD', dose(l.dose), limit(S.set.alarmDose));
+  }
+  shell = {
+    page,
+    nav: p => links.forEach(f => f(p)),
+    live(l) {
+      const c = flag(FLAG.charge);
+      fill.setAttribute('width', 19 * clamp(l.bat, 0, 100) / 100);
+      batBox.style.color = c ? 'var(--l0)' : l.bat <= 15 ? 'var(--l3)' : '';
+      bat.textContent = pct(l.bat);
+      batBox.title = t('bat') + (c ? ', ' + t('chg') : '');
+      ck.textContent = clock(localNow(), { hour: '2-digit', minute: '2-digit' });
+      paintAlarm();
+      document.title = (store.get('title') === '0' ? '' : rate(l.rate) + ' – ') + (S.set.name || 'GMZ');
+    },
+    conn() {
+      const ok = S.conn === 'ok';
+      pick(root, 'lost', !ok);
+      status.textContent = t(ok ? 'conn' : 'lost');
+      lost.hidden = ok;
+      this.tick();
+    },
+    tick() { lostText.textContent = t('lost') + '. ' + retryText(); },
+    sync() { name.textContent = S.set.name || S.id.name; if (S.live) paintAlarm(); },
+    sound() {
+      sound.replaceChildren(ic(soundOn ? 'snd' : 'mute'));
+      sound.setAttribute('aria-pressed', soundOn);
+      sound.setAttribute('aria-label', t('snd'));
+      sound.title = t('snd');
+    }
+  };
+  shell.sound();
+  shell.sync();
+  shell.conn();
+  go();
+}
+function setSound(on) {
+  soundOn = on;
+  store.set('sound', on ? 1 : 0);
+  wake();
+  emit('sound');
+}
+function go(focus) {
+  if (!shell) return;
+  const [p, arg] = route(), group = GROUPS.find(g => g.includes(p));
+  if (view && view.close) view.close();
+  shell.nav(p);
+  view = null;
+  view = VIEWS[p](arg);
+  const tabs = group.length > 1 && h('nav.seg.sub.tabs', { 'aria-label': t('nav') }, group.map(x => h('a', { href: '#' + x, 'aria-current': x === p && 'page' }, t(x))));
+  shell.page.replaceChildren(...[tabs, view.el].filter(Boolean));
+  if (view.sync) view.sync();
+  if (S.live && view.live) view.live(S.live);
+  if (focus) {
+    scrollTo(0, 0);
+    const x = shell.page.querySelector('h1');
+    if (x) x.focus({ preventScroll: true });
+  }
+}
+addEventListener('hashchange', () => go(true));
+const title = (k, ...more) => h('div.head', null, h('h1', { tabindex: -1 }, t(k)), more);
+
+// Question before something that can't be undone. Resolves with true or false
+function ask(head, text, ok, bad) {
+  return new Promise(done => {
+    const d = h('dialog', { onclose: () => { d.remove(); done(d.returnValue === 'ok'); } }, h('h2', null, head), h('p', null, text),
+      h('div.bar', null, btn(t('cancel'), () => d.close('')), btn(ok, () => d.close('ok'), bad ? '.bad' : '.go')));
+    document.body.append(d);
+    d.showModal();
+  });
+}
+function saveFile(blob, name) {
+  const a = h('a', { href: URL.createObjectURL(blob), download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 20000);
+}
+const run = (cmd, p, ms) => link.cmd(cmd, p, ms).catch(e => { oops(e); throw e; });
+const VIEWS = {};
+
+// --- Small parts --------------------------------------------------------------
+// Group of buttons of which one is chosen. show(i) marks it
+function choice(label, options, change) {
+  const el = h('div.seg', { role: 'radiogroup', 'aria-label': label }, options.map((o, i) => h('button', { role: 'radio', onclick: () => change(i) }, o)));
+  return { el, show: i => [...el.children].forEach((b, j) => b.setAttribute('aria-checked', i === j)) };
+}
+const toggle = (label, on, change) => h('button.sw', { role: 'switch', 'aria-checked': !!on, 'aria-label': label, onclick() { const v = this.getAttribute('aria-checked') !== 'true'; this.setAttribute('aria-checked', v); change(v); } });
+const dropFactor = async () => { if (await ask(t('calR'), t('resetX'), t('reset'), 1)) await setKey('factor', null); };
+const askReset = (what, label) => async () => { if (await ask(t('resetQ', label), t('resetX'), t('reset'), 1)) run('reset', { what }).catch(() => {}); };
+function readout(label, cls = '', reset) {
+  const v = h('dd'), dt = h('dt', null, label);
+  return {
+    el: h('div.ro' + cls, null, dt, v, reset && h('button.ib', { title: t('reset'), 'aria-label': t('reset') + ': ' + label, onclick: askReset(reset, label) }, ic('reset'))), v, dt,
+    set(n, u) { v.replaceChildren(n, u ? h('small', null, u) : ''); }
+  };
+}
+const pairs = list => list.filter(Boolean).flatMap(([a, ...b]) => [h('dt', null, a), h('dd', null, b)]);
+const tubeName = i => i === 4 ? t('custom') : (S.info.tubes || ['SBM-20', 'SBM-19 / STS-6', '15 mm (type B)', 'Ludlum 44-9'])[i] || '';
+// Share of the dose limit: below 25 % green, 50 % yellow, 100 % orange, otherwise red
+const shade = q => `var(--l${q < .25 ? 0 : q < .5 ? 1 : q < 1 ? 2 : 3})`;
+const share = q => t('ofLimit', pct(q * 100, q < .1 ? 1 : 0), limit(S.set.alarmDose));
+const small = q => pct(q * 100, q < .1 ? 1 : 0);
+
+// ---------------------------------------------------------------------------
+// Live: dial, values, chart
+// ---------------------------------------------------------------------------
+const pol = (r, a) => { a *= Math.PI / 180; return (200 + r * Math.cos(a)).toFixed(1) + ' ' + (200 + r * Math.sin(a)).toFixed(1); };
+const arc = (r, a, b) => `M${pol(r, a)}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${pol(r, b)}`;
+const tick = (r, q, a) => `M${pol(r, a)}L${pol(q, a)}`;
+const levelOf = v => v >= 100 && v >= S.set.alarmRate ? 4 : v >= S.set.alarmRate ? 3 : v >= 3 ? 2 : v >= .3 ? 1 : 0;
+
+// µSv/h per CPM of the tube in use
+const perCpm = () => S.live && S.live.cpm ? S.live.rate / S.live.cpm : S.set.input ? S.set.factor : .005644;
+
+// mode 0: dose rate, 1: CPM, both with five decades. 2: total dose, linear from 0 to the limit
+function dial(mode) {
+  const low = mode ? 0 : -2, part = mode === 2 ? v => clamp(v, 0, 1) : v => clamp((Math.log10(Math.max(v, 1e-9)) - low) / 5, 0, 1);
+  const ang = v => 135 + 270 * part(v);
+  let minor = '', major = tick(163, 173, 405);
+  const marks = mode === 2 ? [0, .25, .5, .75, 1] : [0, 1, 2, 3, 4, 5].map(d => 10 ** (d + low));
+  if (mode === 2) for (let i = 0; i < 40; i++) i % 10 ? minor += tick(163, i % 2 ? 166 : 169, 135 + i * 6.75) : major += tick(163, 173, 135 + i * 6.75);
+  else for (let d = low; d < low + 5; d++) for (let m = 1; m < 10; m++) m === 1 ? major += tick(163, 173, ang(10 ** d)) : minor += tick(163, m === 5 ? 170 : 167, ang(m * 10 ** d));
+  const full = arc(150, 135, 405), zones = sv('g'), labels = sv('g'), lim = sv('path.li'), mx = sv('path.mx', { d: 'M200 60l5-9h-10z' });
+  const long = c => sv('path.' + c, { d: full, pathLength: 1000 }), va = long('va'), gl = long('gl'), un = long('un');
+  const cv = h('canvas', { 'aria-hidden': 'true' }), spawn = chamber(cv), hero = digits(1), unit = h('u'), sub = h('span.mu.num'), lvl = h('div.lvl');
+  const el = h('div.dial.fresh', { role: 'img' }, cv,
+    sv('svg.g', { viewBox: '0 0 400 400' }, zones, sv('path.mi', { d: minor }), sv('path.ma', { d: major }), labels, sv('path.tr', { d: full }), gl, un, va, lim, mx),
+    h('div.val', null, hero.el, unit, sub), lvl);
+  let old, scale;
+  function paint() {
+    const k = mode === 0 && rem() ? .1 : 1, f = mode ? perCpm() : 1, a = S.set.alarmRate / f;
+    const key = [k, f.toPrecision(2), S.set.alarmRate].join();
+    if (key === scale) return;
+    scale = key;
+    labels.replaceChildren(...marks.map((v, i) => {
+      const [x, y] = pol(188, ang(v)).split(' '), n = v * k;
+      return sv('text', { x, y: +y + 4 }, mode === 2 ? pct(v * 100) : n >= 1e4 ? num(n / 1000) + 'k' : num(n, Math.max(0, -Math.round(Math.log10(n)))));
+    }));
+    const p = mode === 2 ? [0, .25, .5, 1] : [...new Set([marks[0], .3 / f, 3 / f, 100 / f, a, marks[5]])].filter(v => v >= marks[0] && v <= marks[5]).sort((a, b) => a - b);
+    zones.replaceChildren(...p.slice(1).map((b, i) => sv('path.zo', { d: arc(140, ang(p[i]) + .8, ang(b) - .8), style: 'stroke:' + (mode === 2 ? shade(p[i]) : `var(--l${levelOf(Math.sqrt(p[i] * b) * f)})`) })));
+    lim.setAttribute('d', tick(141, 160, ang(mode === 2 ? 1 : a)));
+  }
+  return {
+    el, spawn, sync: () => { scale = ''; paint(); },
+    live(l) {
+      if (mode) paint();
+      const q = l.dose / S.set.alarmDose, x = mode === 2 ? q : mode ? l.cpm : l.rate, e = Math.min(l.err, 1), z = clamp(l.level, 0, 4);
+      va.style.strokeDasharray = gl.style.strokeDasharray = Math.max(.1, part(x) * 1000) + ' 2000';
+      const lo = part(x * (1 - e)) * 1000, hi = part(x * (1 + e)) * 1000;
+      un.style.strokeDasharray = mode === 2 ? '0 2000' : `0 ${lo.toFixed(1)} ${(hi - lo).toFixed(1)} 2000`;
+      mx.style.display = mode === 2 ? 'none' : '';
+      mx.style.transform = `rotate(${ang(l.max / (mode ? perCpm() : 1)) - 270}deg)`;
+      const [n, u] = mode === 1 ? [num(l.cpm), 'CPM'] : mode ? doseParts(l.dose) : doseParts(l.rate, 1);
+      hero.set(n);
+      unit.textContent = u;
+      sub.textContent = mode === 2 ? rate(l.rate) : '± ' + (mode ? num(l.cpm * e) : rate(l.rate * e));
+      if (mode) el.style.setProperty('--lv', mode === 2 ? shade(q) : '');
+      const say = mode === 2 ? share(q) : t('lv' + z), i = mode === 2 ? q >= 1 : z > 1;
+      if (old !== say) { old = say; lvl.replaceChildren(ic(i ? 'warn' : 'ok'), say); }
+      el.setAttribute('aria-label', `${t(['rate', 'cpm', 'total'][mode])}: ${n} ${u}, ${say}`);
+    }
+  };
+}
+
+VIEWS.live = () => {
+  const c = chart(t('trend'));
+  const cpm = readout('CPM'), cps = readout('CPS'), unc = readout(t('unc')), max = readout(t('max'), '', 'max'), cnt = readout(t('counts'), '', 'counts'), volt = readout(t('volt')), tot = readout(t('total'), '.x', 'dose'), tube = readout(t('tube'), '.x'), rt = readout(t('rate'));
+  cpm.dt.title = t('cpm');
+  cps.dt.title = t('cps');
+  const led = h('i.pl'), bar = h('i'), of = h('span.mu');
+  cps.dt.append(led);
+  tot.el.append(h('div.mtr', null, bar), of);
+  tube.v.className = 't';
+  // The dial starts like the main view that is set on the device
+  let d, own = store.get('dial'), mode = own != null ? +own : Math.max(0, S.set.view - 1), hourly = store.get('range') === '60';
+  const spot = h('div'), first = h('div.pair'), modes = choice(t('view'), [t('rate'), 'CPM', t('dose')], i => { mode = i; store.set('dial', i); face(); });
+  const face = () => {
+    d = dial(mode);
+    modes.show(mode);
+    spot.replaceChildren(d.el);
+    first.replaceChildren(mode === 1 ? rt.el : cpm.el, cps.el);  // the value in the dial isn't repeated
+    d.sync();
+    if (S.live) d.live(S.live);
+  };
+  const empty = h('p.mu', null, t('empty'));
+  const span = choice(t('time'), ['5 min', '60 min'], i => { hourly = !!i; store.set('range', i ? 60 : 5); span.show(i); if (i) hour(); else draw(); });
+  span.show(+hourly);
+  const hour = () => link.cmd('history').then(r => { S.hour = r.cpm || []; draw(); }).catch(draw);
+  function draw() {
+    const now = Date.now();
+    empty.hidden = !hourly || S.hour.length > 0;
+    c.el.hidden = !empty.hidden;
+    if (hourly) {
+      const n = S.hour.length;
+      c.set({ bars: 1, x0: -60, x1: 0, p: S.hour.map((y, i) => [i - n + .5, y]), ticks: [-60, -45, -30, -15, 0], tick: x => x ? num(x) + ' min' : t('nowX'), min: 10,
+        tip: p => [num(p[1], 1) + ' CPM', rate(p[1] * perCpm()), num(Math.floor(p[0])) + ' min'] });
+    } else {
+      // Starts with one minute and grows to five
+      const m = clamp(Math.ceil((now - (seconds.length ? seconds[0].t : now)) / 6e4), 1, 5), x0 = now - m * 6e4;
+      c.set({ now: 1, gap: 3500, x0, x1: now, p: seconds.filter(s => s.t > x0).map(s => [s.t, s.cpm, s.cpm * Math.min(1, s.err), s.rate]), min: 10,
+        ticks: [5, 4, 3, 2, 1, 0].filter(i => i <= m).map(i => now - i * 6e4), tick: x => x < now ? num(Math.round((x - now) / 6e4)) + ' min' : t('nowX'),
+        tip: p => [num(p[1]) + ' CPM ± ' + num(p[2]), rate(p[3])] });
+    }
+  }
+  face();
+  if (hourly) hour();
+  const timer = setInterval(() => hourly && link.ready && hour(), 60000);
+  return {
+    el: h('div', null, h('h1.sr', { tabindex: -1 }, t('live')), h('div.live', null, h('section.dw', null, modes.el, spot),
+      h('dl.ros.fresh', null, first, unc.el, max.el, cnt.el, volt.el, tot.el, tube.el),
+      h('section.wide', null, h('div.ch', null, h('h2', null, t('trend')), span.el), empty, c.el))),
+    close() { clearInterval(timer); },
+    pulse() { d.spawn(); led.classList.remove('on'); void led.offsetWidth; led.classList.add('on'); },
+    sync() { if (own == null && store.get('dial') == null && mode !== Math.max(0, S.set.view - 1)) { mode = Math.max(0, S.set.view - 1); face(); } d.sync(); draw(); },
+    live(l) {
+      d.live(l);
+      cpm.set(num(l.cpm));
+      rt.set(...doseParts(l.rate, 1));
+      cps.set(num(l.cps));
+      unc.set('± ' + pct(Math.min(l.err, 1) * 100, l.err < .1 ? 1 : 0));
+      cnt.set(num(l.counts));
+      max.set(...doseParts(l.max, 1));
+      volt.set(num(l.volts), 'V');
+      tot.set(...doseParts(l.dose));
+      const q = l.dose / S.set.alarmDose, e = l.flags & FLAG.ext;
+      bar.style.width = Math.min(100, q * 100) + '%';
+      bar.style.setProperty('--c', shade(q));
+      of.textContent = share(q);
+      tube.v.textContent = t(e ? 'ext' : 'int') + (e ? ' ' + tubeName(S.set.tube) : '');
+      if (!hourly) draw();
+    }
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Dosimeter
+// ---------------------------------------------------------------------------
+// Right halves of the outlines as x (from the middle), y. A minus in front of y marks a corner. Mirrored and connected with curves
+const BODY = ['0 8 12 11 20 22 20 37 16 51 10 60 10 -72 0 75', '0 80 11 -77 20 85 36 90 48 99 53 115 56 140 60 166 66 196 70 216 66 229 59 226 55 206 48 180 43 152 38 -126 35 146 31 168 31 -186 0 189',
+  '0 194 31 -191 36 212 38 234 37 266 31 300 30 322 30 346 25 376 20 398 25 409 19 414 9 413 7 400 8 370 8 340 8 316 6 282 3 246 0 242'].map(s => {
+  const n = s.split(' ').map(Number), p = [];
+  for (let i = 0; i < n.length; i += 2) p.push([n[i], Math.abs(n[i + 1]), n[i + 1] < 0 ? 0 : .18]);
+  p.push(...p.slice(1, -1).reverse().map(([x, y, k]) => [-x, y, k]));
+  const at = i => p[(i + p.length) % p.length], side = (i, d) => { const [x, y, k] = at(i), a = at(i - 1), b = at(i + 1); return (100 + x + d * k * (b[0] - a[0])).toFixed(1) + ' ' + (y + d * k * (b[1] - a[1])).toFixed(1); };
+  return 'M100 ' + p[0][1] + p.map((q, i) => 'C' + side(i, 1) + ' ' + side(i + 1, -1) + ' ' + side(i + 1, 0)).join('') + 'z';
+});
+const ORGANS = [.12, .12, .12, .12, .12, .12, .08, .04, .04, .04, .04, .01, .01, .01, .01];  // ICRP 103, texts o0 to o14
+const SPOTS = [[[100, 132], [72, 226], [128, 226]], [[82, 178], [118, 178], [100, 170]], [[84, 118], [116, 118]], [[113, 154]], [[82, 134], [118, 134]], [], [[100, 236]], [[100, 220]], [[100, 104]], [[87, 152]], [[100, 86]], [[49, 150], [151, 150]], [[80, 320], [120, 320]], [[100, 24]], [[88, 54], [112, 54]]];
+VIEWS.dose = () => {
+  const parts = [[.24, 'head'], [.33, 'upper'], [.43, 'lower']].map(([w, k], i) => ({ w, k, path: sv('path', { d: BODY[i] }), b: h('b'), em: h('em') }));
+  const dots = sv('g'), sum = readout(t('total'), '.x', 'dose'), bar = h('i'), of = h('span.mu'), key = h('span');
+  sum.el.append(h('div.mtr', null, bar), of);
+  const spots = SPOTS.map(s => s.map(([cx, cy]) => { const c = sv('circle', { cx, cy, r: 3 }); dots.append(c); return c; }));
+  const vals = ORGANS.map(() => h('span.num')), light = (i, on) => [rows[i], ...spots[i]].forEach(e => pick(e, 'on', on));
+  const rows = ORGANS.map((w, i) => h('li', { style: `--w:${w / .12 * 100}%`, onpointerenter: () => light(i, 1), onpointerleave: () => light(i, 0) }, h('span', null, t('o' + i)), h('span.mu.num', null, pct(w * 100)), vals[i]));
+  const day = readout(t('pjD')), year = readout(t('pjY')), lim = readout(t('pjL'));
+  return {
+    el: h('div', null, title('dose'), h('div.dos', null,
+      h('section', null, h('dl', null, sum.el), h('div.fig.fresh', { style: 'margin-top:26px' }, sv('svg', { viewBox: '26 0 148 420' }, parts.map(p => p.path), sv('path.scan', { d: 'M30 0h140' }), dots),
+        h('div.rg', null, parts.map(p => h('div', null, h('span', null, t(p.k)), p.b, h('small.num', null, pct(p.w * 100) + ' · '), p.em)))),
+        h('div.key', null, key, ['< 25 %', '< 50 %', '< 100 %', '≥ 100 %'].map((x, i) => h('span', { style: `--c:var(--l${i})` }, h('i'), x)))),
+      h('section', null, h('h2', null, t('org')), h('p.mu', { style: 'margin:6px 0 16px' }, t('orgX')), h('ul.org', null, rows)),
+      h('dl.fx', null, day.el, year.el, lim.el), h('p.mu', null, t('med')))),
+    sync() { key.textContent = t('keyX', limit(S.set.alarmDose)); },
+    live(l) {
+      const a = S.set.alarmDose, q = l.dose / a;
+      sum.set(...doseParts(l.dose));
+      bar.style.width = Math.min(100, q * 100) + '%';
+      bar.style.setProperty('--c', shade(q));
+      of.textContent = share(q);
+      for (const p of parts) {
+        const z = l.dose * p.w / a;
+        p.b.textContent = dose(l.dose * p.w);
+        p.em.textContent = small(z);
+        for (const e of [p.path, p.em]) e.style.setProperty('--c', shade(z));
+      }
+      ORGANS.forEach((w, i) => { vals[i].textContent = dose(l.dose * w); });
+      day.set(...doseParts(l.rate * 24));
+      year.set(...doseParts(l.rate * 8766));
+      lim.set(l.rate > 0 ? span(Math.max(0, a - l.dose) / l.rate * 3600) : '–');
+    }
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Timed count
+// ---------------------------------------------------------------------------
+function minutes(values, max, v, change) {
+  const inp = h('input', { type: 'text', inputmode: 'numeric', value: v, style: 'width:88px', 'aria-label': t('dur') + ' (min)' });
+  const set = n => { v = n; chips.forEach((b, i) => b.setAttribute('aria-pressed', values[i] === v)); change(v); };
+  const chips = values.map(n => h('button', { onclick: () => { inp.value = n; set(n); } }, n));
+  inp.oninput = () => { const n = parse(inp.value); set(n >= 1 && n <= max && n % 1 === 0 ? n : 0); };
+  setTimeout(() => set(v));
+  return h('div.bar', null, h('div.chips', null, chips), h('span.inp', null, inp, 'min'));
+}
+const expected = n => n > 0 ? pct(100 / Math.sqrt(n), n > 1e4 ? 1 : 0) : '–';
+const clockText = (s, all) => mmss(Math.max(0, Math.min(all, s)));
+
+VIEWS.count = () => {
+  const r = ring(), side = h('div.sk');
+  let min = +store.get('min') || 5, sd = store.get('sd') === '1', state = '', n = 0, upd = null, idle = null;
+  const hasCard = () => S.live ? flag(FLAG.sd) : S.info.sd === 1;
+  const begin = () => run('count.start', { min, sd: sd && hasCard() }).then(() => {
+    store.set('min', min);
+    S.rec = [];
+    setCount({ state: 'running', min, s: 0, counts: 0, cpm: 0, err: 1, rate: 0, file: '' });
+  }).catch(() => {});
+  const setup = () => {
+    const card = hasCard(), start = btn(t('start'), begin, '.go'), ex = h('p.mu'), log = toggle(t('sdLog'), sd && card, v => { sd = v; store.set('sd', v ? 1 : 0); });
+    log.disabled = !card;
+    upd = null;
+    const guess = () => { ex.textContent = min ? t('exp', expected((S.live ? S.live.cpm : 0) * min)) : t('e.range') + ' 1 – 995'; };
+    idle = () => { if (hasCard() !== card) setup(); else guess(); };
+    side.replaceChildren(h('p', null, t('cntX')), minutes([1, 5, 10, 30, 60], 995, min, v => {
+      min = v;
+      start.disabled = !v;
+      r.set(0, mmss(v * 60), '');
+      guess();
+    }), ex, h('div.row', null, h('span.lb', null, t('sdLog'), !card && h('span.mu', null, t('sdNo'))), log), start);
+  };
+  const paint = () => {
+    const c = S.count;
+    if (!c) return;
+    if (c.state !== state) {
+      state = c.state;
+      idle = null;
+      if (state === 'idle') setup();
+      else {
+        const a = readout(t('counts')), b = readout(t('mean')), d = readout(t('unc')), e = readout(t('rate')), box = h('dl.ros.fresh', null, a.el, b.el, d.el, e.el);
+        upd = c => { a.set(num(c.counts)); b.set(num(c.cpm, c.cpm < 100 ? 1 : 0), 'CPM'); d.set('± ' + pct(Math.min(1, c.err) * 100, 1)); e.set(...doseParts(c.rate, 1)); };
+        if (state === 'running') side.replaceChildren(box, btn(t('stop'), async () => { if (await ask(t('stopQ'), t('stopX'), t('stop'))) run('count.stop').then(getCount).catch(() => {}); }));
+        else side.replaceChildren(...[h('h2', null, t('result')), box, h('div.bar', null, btn(t('csv'), csv, '.go', 'down'), btn(t('newC'), setup)), c.file && h('p.mu', null, t('sdLog') + ': ', h('a', { href: '#logs/' + encodeURIComponent(c.file) }, c.file))].filter(Boolean));
+      }
+    }
+    if (upd) upd(c);
+    face();
+  };
+  const face = () => {
+    const c = S.count;
+    if (!c || !upd) return;
+    const all = c.min * 60, s = c.state === 'running' && link.ready ? (Date.now() - c.at) / 1000 : c.s;
+    if (c.state === 'done') r.set(c.s / all, mmss(c.s), t('done'));
+    else r.set(s / all, clockText(all - s, all), t('left'));
+  };
+  const csv = () => {
+    const c = S.count, u = rem() ? 'mRem/h' : 'µSv/h', k = rem() ? .1 : 1, now = new Date();
+    const f = (v, d) => L ? v.toFixed(d).replace('.', ',') : v.toFixed(d), q = s => '"' + String(s).replace(/"/g, '""') + '"', dr = q(t('rate') + ' (' + u + ')');
+    const rows = [[q(t('device')), q(S.set.name)], [q(t('date')), q(now.toLocaleString(LANGS[L]))], [q(t('dur') + ' (s)'), c.s], [q(t('counts')), c.counts], ['CPM', f(c.cpm, 2)], [q(t('unc') + ' (%)'), f(c.err * 100, 2)], [dr, f(c.rate * k, 5)]];
+    if (S.rec.length) rows.push([], [q(t('time') + ' (s)'), 'CPM', q(t('counts')), dr], ...S.rec.map(x => [x[0], x[1], x[2], f(x[3] * k, 5)]));
+    // Spreadsheets with a decimal comma expect semicolons
+    saveFile(new Blob(['\ufeff' + rows.map(x => x.join(L ? ';' : ',')).join('\r\n') + '\r\n'], { type: 'text/csv' }), `GMZ_${new Date(localNow() * 1000).toISOString().slice(0, 16).replace(/[T:]/g, '-')}.csv`);
+  };
+  r.set(0, '--:--', '');
+  const load = () => getCount().catch(() => {});
+  if (link.ready) load();
+  return { el: h('div', null, title('count'), h('div.two', null, r.el, side)), count: paint, start: load, live() { if (idle) idle(); else face(); if (state === 'running' && ++n % 2 === 0) load(); } };
+};
+
+// ---------------------------------------------------------------------------
+// Calibration of the external tube
+// ---------------------------------------------------------------------------
+const factorText = f => num(f * (rem() ? .1 : 1), 6).replace(/0{1,3}$/, '') + '\u00a0' + (rem() ? 'mRem/h ' : 'µSv/h ') + t('facU');
+VIEWS.cal = () => {
+  const body = h('div.two');
+  let min = +store.get('calmin') || 10, state = '', n = 0, upd = null, gas = null;
+  const load = () => getCal().catch(() => {});
+  const again = () => { state = ''; paint(); };
+  const tubes = c => {
+    const mk = (name, v) => {
+      const g = sv('rect.gas', { x: 14, y: 10, width: 12, height: 100, rx: 6 }), b = h('div.num', null, v ? num(v, 1) : '–');
+      return [g, b, h('div', { style: 'text-align:center' }, sv('svg', { viewBox: '0 0 40 120' }, sv('rect', { x: 10, y: 5, width: 20, height: 110, rx: 10 }), g, sv('path', { d: 'M20 14v92', opacity: .5 })), h('span.mu', null, name), v != null && b, v != null && h('span.mu', null, 'CPM'))];
+    };
+    const a = mk(t('int'), c && c.int), b = mk(t('ext'), c && c.ext);
+    return { el: h('div.box', null, h('div.tubes', null, a[2], b[2])), gas: [a[0], b[0]], show(c) { a[1].textContent = num(c.int, 1); b[1].textContent = num(c.ext, 1); } };
+  };
+  const stopCal = () => run('cal.stop').then(load).catch(() => {});
+  const status = () => h('span.tag' + (S.set.calibrated ? '.good' : ''), null, t(S.set.calibrated ? 'calY' : 'calN'));
+  const paint = () => {
+    const c = S.cal;
+    if (!c || !S.set) return;
+    const next = c.state === 'settling' ? 'running' : c.state;
+    if (next !== state) {
+      state = next;
+      upd = gas = null;
+      const side = h('div.sk'), left = h('div.sk');
+      if (state === 'idle') {
+        const ex = h('p.mu'), start = btn(t('calS'), () => { store.set('calmin', min); run('cal.start', { min }).then(load).catch(() => {}); }, '.go');
+        const model = h('select', { 'aria-label': t('model'), onchange: e => setKey('tube', +e.target.value).then(again) }, [0, 1, 2, 3, 4].map(i => h('option', { value: i, selected: i === S.set.tube }, tubeName(i))));
+        left.append(tubes().el, h('dl.kv', null, pairs([[t('facOld'), factorText(S.set.factor)], [tubeName(S.set.tube), status()]])));
+        if (S.set.calibrated) left.append(h('button.lk', { onclick: () => dropFactor().then(again) }, t('calR')));
+        side.append(h('p', null, t('calX')), h('ol.steps', null, [[t('cal1'), h('div', { style: 'margin-top:10px' }, model)], [t('cal2')], [t('cal3')]].map(x => h('li', null, h('div', null, x)))),
+          h('h2', null, t('calD')), minutes([5, 10, 30, 60], 240, min, v => { min = v; start.disabled = !v; ex.textContent = v ? t('exp', expected((S.live ? S.live.cpm : 0) * v / 8)) : t('e.range') + ' 1 – 240'; }), ex, h('p.mu', null, t('calV')), start);
+      } else if (state === 'running') {
+        const r = ring(), x = h('p', { role: 'status' }), tb = tubes({ int: 0, ext: 0 });
+        gas = tb.gas;
+        left.append(r.el);
+        side.append(h('h2', null, tubeName(S.set.tube)), x, tb.el, btn(t('cancel'), async () => { if (await ask(t('stopQ'), t('calQ'), t('stop'), 1)) stopCal(); }));
+        upd = c => { r.set(c.progress / 100, mmss(c.left), t('left')); const s = t(c.state === 'settling' ? 'settling' : 'running'); if (x.textContent !== s) x.textContent = s; tb.show(c); };
+      } else {
+        left.append(tubes(c).el);
+        if (state === 'done') {
+          const diff = (c.factor / S.set.factor - 1) * 100;
+          side.append(h('h2', null, t('result')), h('dl.kv', null, pairs([[t('ext'), tubeName(S.set.tube)], [t('facNew'), h('b', null, factorText(c.factor))], [t('unc') + ' (2 σ)', '± ' + pct(c.err * 100, 1)], [t('facOld'), factorText(S.set.factor)], [t('diff'), (diff > 0 ? '+' : '') + pct(diff, 1)]])),
+            h('div.bar', null, btn(t('apply'), () => run('cal.apply').then(loadSettings).then(() => { toast(t('calOk')); load(); }).catch(() => {}), '.go'), btn(t('discard'), stopCal)));
+        } else {
+          const why = { internal: 'wInternal', external: 'wExternal', counts: 'wCounts', range: 'wRange' }[c.why];
+          side.append(h('div.warn', { role: 'alert' }, ic('warn'), h('div', null, h('h2', null, t('calF')), why && h('p', null, t(why)))), btn(t('again'), stopCal, '.go'));
+        }
+      }
+      body.replaceChildren(left, side);
+    }
+    if (upd) upd(c);
+  };
+  if (link.ready) load();
+  return {
+    el: h('div', null, title('cal'), body), cal: paint, start: load, live() { if (state === 'running' && ++n % 2 === 0) load(); },
+    pulse() { const g = gas && gas[Math.random() * 2 | 0]; if (g) { g.classList.add('on'); setTimeout(() => g.classList.remove('on'), 90); } }
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Logs on the SD card
+// ---------------------------------------------------------------------------
+function parseLog(text, name) {
+  const meta = [], rows = [];
+  for (const l of text.split(/\r?\n/)) {
+    const c = l.split('\t');
+    if (c.length > 3 && c.every(x => /^[\d.,]+$/.test(x))) rows.push(c.slice(0, 4).map(parse));
+    else if (c.length < 2) { const i = l.indexOf(': '); if (i > 0 && !l.includes(name)) meta.push([l.slice(0, i), l.slice(i + 2)]); }
+  }
+  return { meta, rows, unit: /mrem/i.test(text) ? 'mRem/h' : 'µSv/h' };
+}
+VIEWS.logs = name => name ? oneLog(name) : allLogs();
+function allLogs() {
+  const list = h('ul.list'), info = h('p.mu', { role: 'status' }), more = btn(t('more'), () => load()), files = [];
+  more.hidden = true;
+  async function load() {
+    info.textContent = t('loading');
+    more.disabled = true;
+    try {
+      const r = await link.cmd('files', { skip: files.length }, 15000);
+      files.push(...r.files);
+      list.append(...r.files.map(f => h('li', null, h('a.li', { href: '#logs/' + encodeURIComponent(f.name) }, ic('logs'), h('span', null, f.name), h('small.mu.num', null, bytes(f.size)), ic('next')))));
+      more.hidden = !r.more;
+      info.textContent = !files.length ? t('logNo') : S.info.sdMB ? t('used', mb(S.info.sdUsed), mb(S.info.sdMB)) : '';
+    } catch (e) { info.textContent = e.code === 'card' ? S.info.sd === 2 ? t('sd') + ': ' + t('sd2') : t('sdNo') : errText(e); }
+    more.disabled = false;
+  }
+  const again = () => { files.length = 0; list.replaceChildren(); loadInfo().catch(() => {}).then(load); };
+  if (link.ready) again();
+  return { el: h('div', null, title('logs', info), list, h('p', { style: 'margin-top:16px' }, more)), start: again };
+}
+function oneLog(name) {
+  const box = h('div.sk'), down = btn(t('load'), () => saveFile(blob, name), '.go', 'down');
+  let blob = null;
+  const del = btn(t('del'), async () => { if (await ask(t('delQ', name), t('delX'), t('del'), 1)) run('file.delete', { name }).then(() => { location.hash = '#logs'; }).catch(() => {}); }, '.bad', 'del');
+  const load = async () => {
+    down.disabled = true;
+    box.replaceChildren(h('p.mu', { role: 'status' }, t('loading')));
+    try {
+      blob = await getLog(name);
+      down.disabled = false;
+      const { meta, rows, unit } = parseLog(await blob.text(), name), c = chart(t('trend')), body = h('tbody'), more = btn(t('more'), () => add());
+      let n = 0;
+      const add = () => {
+        body.append(...rows.slice(n, n + 100).map(r => h('tr', null, h('td', null, mmss(r[0])), h('td', null, num(r[1])), h('td', null, num(r[2])), h('td', null, num(r[3], 3)))));
+        n += 100;
+        more.hidden = n >= rows.length;
+      };
+      add();
+      box.replaceChildren(...[rows.length > 1 && h('section', null, h('div.ch', null, h('h2', null, t('trend'))), c.el), h('dl.kv', null, pairs(meta)),
+        rows.length > 0 && h('div.tbl', null, h('table', null, h('thead', null, h('tr', null, [t('time'), 'CPM', t('counts'), t('rate') + ' ' + unit].map(x => h('th', { scope: 'col' }, x)))), body)), more].filter(Boolean));
+      if (rows.length < 2) return;
+      // At most about 1000 points: the lowest and the highest value of every section
+      const k = Math.ceil(rows.length / 500), order = (i, j) => (a, b) => a[i] - b[j], p = [];
+      for (let i = 0; i < rows.length; i += k) {
+        const q = rows.slice(i, i + k).sort(order(1, 1));
+        p.push(...(k > 2 ? [q[0], q[q.length - 1]] : q).sort(order(0, 0)));
+      }
+      const x0 = rows[0][0], x1 = rows[rows.length - 1][0];
+      c.set({ x0, x1, p: p.map(q => [q[0], q[1], null, 0, q[3]]), min: 10, ticks: [0, .25, .5, .75, 1].map(f => x0 + f * (x1 - x0)), tick: mmss, tip: q => [num(q[1]) + ' CPM', num(q[4], 3) + ' ' + unit, mmss(q[0])] });
+    } catch (e) { box.replaceChildren(h('p', null, errText(e)), btn(t('again'), load)); }
+  };
+  load();
+  return { el: h('div', null, h('a.lk.back', { href: '#logs' }, ic('back'), t('logs')), h('div.head', null, h('h1', { tabindex: -1 }, name), h('div.bar', null, down, del)), box) };
+}
+
+// ---------------------------------------------------------------------------
+// Settings. Every control registers a function that shows the present value again
+// ---------------------------------------------------------------------------
+const row = (label, c, hint, cls = '') => h('div.row' + cls, null, h('span.lb', null, label, hint && h('span.mu', null, hint)), c);
+VIEWS.settings = () => {
+  const upd = [], reg = f => { upd.push(f); };
+  const bool = (k, label, hint) => { const b = toggle(label, 0, v => setKey(k, v)); reg(() => b.setAttribute('aria-checked', !!S.set[k])); return row(label, b, hint); };
+  const radio = (k, label, options) => { const g = choice(label, options, i => setKey(k, i)); reg(() => g.show(S.set[k])); return row(label, g.el, null, '.b'); };
+  const select = (k, label, options, values) => {
+    const s = h('select', { 'aria-label': label, onchange: () => setKey(k, +s.value) }, options.map((o, i) => h('option', { value: values ? values[i] : i }, o)));
+    reg(() => { s.value = S.set[k]; });
+    return row(label, s, null, '.b');
+  };
+  const range = (k, label, min, max, step, show) => {
+    const o = h('output'), r = h('input', { type: 'range', min, max, step, 'aria-label': label, onchange: () => setKey(k, +r.value) });
+    const p = r.oninput = () => { o.textContent = show(+r.value); r.style.setProperty('--p', (r.value - min) / (max - min) * 100 + '%'); r.setAttribute('aria-valuetext', o.textContent); };
+    reg(() => { r.value = S.set[k]; p(); });
+    return row(label, h('div.rngw', null, r, o), null, '.b');
+  };
+  // k: factor between the stored and the displayed value
+  const number = (key, label, min, max, unit, k = () => 1, whole = true) => {
+    const u = h('span.mu'), i = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', 'aria-label': label });
+    const show = v => String(+(v * k()).toPrecision(6)).replace('.', L ? ',' : '.');
+    i.onchange = () => {
+      const v = +(parse(i.value) / k()).toPrecision(6);
+      if (v >= min && v <= max && (!whole || v % 1 === 0)) setKey(key, v); else { toast(t('e.range') + ' ' + show(min) + ' – ' + show(max), 1); i.value = show(S.set[key]); }
+    };
+    i.onkeydown = e => { if (e.key === 'Enter') i.blur(); };
+    reg(() => { u.textContent = unit(); if (document.activeElement !== i) i.value = show(S.set[key]); });
+    return row(label, h('span.inp', null, i, u));
+  };
+  const kU = () => rem() ? .1 : 1, uD = () => rem() ? 'mRem' : 'µSv', uR = () => uD() + '/h';
+  const colours = h('div.cols', { role: 'radiogroup', 'aria-label': t('accent') }, ACCENTS.map((a, i) => h('button', { role: 'radio', 'aria-label': t('c' + i), title: t('c' + i), style: '--c:' + a[1], onclick: () => setKey('accent', i) })));
+  reg(() => [...colours.children].forEach((b, i) => b.setAttribute('aria-checked', S.set.accent === i)));
+  const name = h('input', { type: 'text', maxlength: 20, autocomplete: 'off', 'aria-label': t('name') });
+  name.onchange = () => {
+    const v = name.value.trim();
+    if (!v || /["\\]/.test(v) || new TextEncoder().encode(v).length > 20) { toast(t('e.range'), 1); name.value = S.set.name; } else setKey('name', v);
+  };
+  name.onkeydown = e => { if (e.key === 'Enter') name.blur(); };
+  reg(() => { if (document.activeElement !== name) name.value = S.set.name; });
+  const volts = [250, 300, 350, 400, 450];
+  const custom = h('div.sub2', null, number('cDead', t('cDead'), 10, 5000, () => 'µs'), select('cVolts', t('cVolts'), volts.map(v => v + ' V'), volts), number('cFactor', t('fac'), .00005, .5, () => uR() + ' ' + t('facU'), kU, false));
+  const fText = h('span.mu'), fBack = btn(t('reset'), dropFactor);
+  const fRow = h('div.row', null, h('span.lb', null, t('fac'), fText), h('span.bar', null, fBack, h('a.btn', { href: '#cal' }, t('cal'))));
+  reg(() => {
+    custom.hidden = S.set.tube !== 4;
+    fText.textContent = factorText(S.set.factor) + ' (' + t(S.set.calibrated ? 'calY' : S.set.tube === 4 ? 'custom' : 'calN') + ')';
+    fBack.hidden = !S.set.calibrated;
+  });
+  const group = (k, ...rows) => h('section.grp', null, h('h2', null, t(k)), h('div', null, rows));
+  const here = toggle(t('snd'), soundOn, setSound);
+  return {
+    el: h('div', null, title('settings'),
+      group('sMeas', radio('input', t('input'), [t('i0'), t('i1')]), select('tube', t('model'), [0, 1, 2, 3, 4].map(tubeName)), custom, fRow, select('avg', t('avg'), [0, 1, 2, 3].map(i => t('a' + i))), radio('unit', t('unit'), ['Sievert', 'Rem'])),
+      group('sAlarm', number('alarmRate', t('aRate'), 1, 1000, uR, kU), number('alarmDose', t('aDose'), 1, 10000, uD, kU)),
+      group('sSound', bool('sound', t('sound')), bool('led', t('led'))),
+      group('sDisp', radio('view', t('view'), [t('v0'), t('v1'), 'CPM', t('dose')]), range('bright', t('bright'), 5, 100, 5, pct), range('timeout', t('timeout'), 0, 60, 1, v => v ? v + ' min' : t('never')), row(t('accent'), colours, null, '.b'), bool('flip', t('flip')), bool('save', t('saveP'))),
+      group('sGen', row(t('name'), name, t('nameX', nb('GMZ-' + (S.id.sn || ''))), '.b'), select('lang', t('langD'), LANG_NAMES), bool('time12', t('time12')), bool('ble', 'Bluetooth', t('bleX'))),
+      group('sPage', h('p.mu', null, t('sPageX')), row(t('language'), langBox(build), null, '.b'), row(t('snd'), here, t('sndX')), row(t('ttl'), toggle(t('ttl'), store.get('title') !== '0', v => store.set('title', v ? 1 : 0))))),
+    sync: () => upd.forEach(f => f()), sound: () => here.setAttribute('aria-checked', soundOn)
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Wi-Fi
+// ---------------------------------------------------------------------------
+VIEWS.wifi = () => {
+  const now = h('dl.kv'), form = h('div.sk', { hidden: true }), nets = h('ul.list', { role: 'radiogroup', 'aria-label': t('ssid') }), info = h('p.mu', { role: 'status' });
+  const ssid = h('input', { type: 'text', maxlength: 32, autocomplete: 'off', autocapitalize: 'none', spellcheck: 'false', 'aria-label': t('ssid') }), pass = h('input', { type: 'password', maxlength: 63, autocomplete: 'off', 'aria-label': t('pass') });
+  const own = 'GMZ-' + (S.id.sn || ''), local = 'http://' + own.toLowerCase() + '.local', fixed = 'http://192.168.4.1';
+  let w = null, mode = '';
+  const next = h('p', { role: 'status' });
+  const apply = btn(t('change'), async () => {
+    const name = ssid.value;
+    if (mode === 'sta' && (!name || (pass.value && pass.value.length < 8))) { toast(t(name ? 'passN' : 'e.range'), 1); (name ? pass : ssid).focus(); return; }
+    if (!await ask(t('wQ'), mode === 'off' ? t('wQoff') : mode === 'ap' ? t('wQap', own, fixed) : t('wQsta', name, local), t('change'), mode === 'off')) return;
+    // The answer may be lost, because the network changes
+    try { await link.cmd('wifi', mode === 'sta' ? { mode, ssid: name, pass: pass.value } : { mode }); }
+    catch (e) { if (e.code !== 'timeout' && e.code !== 'offline') return oops(e); }
+    pass.value = '';
+    if (mode !== 'off') next.replaceChildren(t('wNext') + ': ', h('a', { href: mode === 'ap' ? fixed : local }, mode === 'ap' ? fixed : local));
+  }, '.go');
+  const modes = [['ap', 'wAp', t('wApX', nb(own))], ['sta', 'wSta', t('wStaX')], ['off', 'wOff', t('wOffX')]].map(([m, k, x]) => {
+    const tag = h('b.tag', { hidden: true }, t('active'));
+    return { m, tag, b: h('button.li', { role: 'radio', onclick: () => choose(m) }, h('i.rad'), h('span', null, t(k), h('span.mu', null, x)), tag) };
+  });
+  const choose = m => {
+    mode = m;
+    modes.forEach(x => x.b.setAttribute('aria-checked', x.m === m));
+    form.hidden = m !== 'sta';
+    apply.hidden = !!w && w.mode === m && m !== 'sta';
+    if (m === 'sta' && !nets.children.length && !scan.disabled) search();
+  };
+  const scan = btn(t('scan'), () => search(), '', 'wifi');
+  const bars = r => { const n = r > -55 ? 4 : r > -67 ? 3 : r > -78 ? 2 : 1; return sv('svg.ic', { viewBox: '0 0 24 24' }, [0, 1, 2, 3].map(i => sv('path', { d: `M${4 + i * 5} 20v-${4 + i * 4}`, 'stroke-width': 3, opacity: i < n ? 1 : .22 }))); };
+  async function search() {
+    scan.disabled = true;
+    info.textContent = t('scanning');
+    try {
+      const seen = {}, list = (await link.cmd('wifi.scan', null, 20000)).nets.sort((a, b) => b.rssi - a.rssi).filter(n => n.ssid && !seen['$' + n.ssid] && (seen['$' + n.ssid] = 1));
+      nets.replaceChildren(...list.map(n => {
+        const b = h('button.li', { role: 'radio', 'aria-checked': 'false', onclick() {
+          nets.querySelectorAll('.li').forEach(x => x.setAttribute('aria-checked', x === b));
+          ssid.value = n.ssid;
+          pass.value = '';
+          pass.disabled = n.open;
+          if (!n.open) pass.focus();
+        } }, h('i.rad'), h('span', null, n.ssid, h('span.mu', null, num(n.rssi) + ' dBm' + (n.open ? ' · ' + t('open') : ''))), !n.open && ic('lock'), bars(n.rssi));
+        return h('li', { role: 'none' }, b);
+      }));
+      info.textContent = list.length ? '' : t('scan0');
+    } catch (e) { info.textContent = errText(e); }
+    scan.disabled = false;
+  }
+  ssid.oninput = () => { pass.disabled = false; };
+  const load = async () => {
+    try { w = await link.cmd('wifi.get'); } catch (e) { return; }
+    now.replaceChildren(...pairs([[t('wifi'), t({ off: 'wOff', ap: 'wAp', sta: 'wSta' }[w.mode])], [t('ssid'), w.ssid || '–'], [t('addr'), w.ip ? 'http://' + w.ip : '–'], w.mode === 'sta' && S.info.rssi && [t('sig'), num(S.info.rssi) + ' dBm']]));
+    modes.forEach(x => { x.tag.hidden = x.m !== w.mode; });
+    if (w.mode === 'sta' && !ssid.value) ssid.value = w.ssid;
+    choose(mode || w.mode);
+  };
+  form.append(h('div.bar', null, scan, info), nets, row(t('ssid'), ssid, null, '.b'), row(t('pass'), pass, null, '.b'), row(t('passS'), toggle(t('passS'), 0, v => { pass.type = v ? 'text' : 'password'; })));
+  if (link.ready) load();
+  return { el: h('div', null, title('wifi'), h('div.two', null, h('section', null, now), h('section.sk', null, h('ul.list', { role: 'radiogroup', 'aria-label': t('wifi') }, modes.map(x => h('li', { role: 'none' }, x.b))), form, apply, next))), start: load };
+};
+
+// ---------------------------------------------------------------------------
+// Device
+// ---------------------------------------------------------------------------
+VIEWS.device = () => {
+  const list = h('dl.kv'), past = [[], []];
+  const cores = [0, 1].map(i => { const b = h('b'), line = sv('path'), area = sv('path.ar'); return { b, line, area, el: h('div.core', null, h('span.mu', null, t('core', i)), h('div', null, b), sv('svg.spk', { viewBox: '0 0 29 100', preserveAspectRatio: 'none' }, area, line)) }; });
+  let n = 0;
+  const show = () => {
+    const i = S.info;
+    list.replaceChildren(...pairs([[t('fw'), 'GeigerOS ' + S.id.fw], [t('hw'), S.id.hw + (S.id.rev ? ', ' + t('rev', S.id.rev) : '')], [t('sn'), S.id.sn], [t('up'), span(i.uptime || 0)], [t('clock'), clock(i.time || localNow(), { dateStyle: 'medium', timeStyle: 'short' })],
+      [t('bat'), (S.live ? pct(S.live.bat) + ' · ' : '') + num(i.vbat || 0, 2) + ' V'], i.cycles != null && [t('cyc'), num(i.cycles, 1)], [t('sd'), i.sd === 1 ? t('used', mb(i.sdUsed), mb(i.sdMB)) : t(i.sd === 2 ? 'sd2' : 'sd0')], [t('heap'), bytes(i.heap || 0) + ' (' + t('heapM', bytes(i.heapMin || 0)) + ')'], [t('flash'), S.id.flash + ' MB'],
+      [t('addr'), i.ip || '–'], i.rssi && [t('sig'), num(i.rssi) + ' dBm']]));
+    cores.forEach((c, k) => {
+      const q = past[k], v = clamp(i['cpu' + k] || 0, 0, 100);
+      q.push(v);
+      if (q.length > 30) q.shift();
+      c.b.textContent = pct(v);
+      const x0 = 30 - q.length, d = q.map((y, x) => (x ? 'L' : 'M') + (x0 + x) + ' ' + (100 - y)).join('');
+      c.line.setAttribute('d', d);
+      c.area.setAttribute('d', d + `L29 100L${x0} 100z`);
+    });
+  };
+  const get = () => loadInfo().then(show).catch(() => {});
+  const action = (icon, k, hint, f) => h('li', null, h('button.li', { onclick: f }, ic(icon), h('span', null, t(k), hint && h('span.mu', null, t(hint))), ic('next')));
+  const sure = (q, x, ok, cmd, p, bad) => async () => { if (await ask(t(q), t(x), t(ok), bad)) run(cmd, p).then(() => cmd === 'off' && toast(t('offD'))).catch(() => {}); };
+  if (link.ready) get();
+  return {
+    el: h('div', null, title('device'), h('div.two', null,
+      h('section.sk', null, sv('svg.dev', { viewBox: '0 0 120 180' }, sv('use', { href: '#i-dev' }), sv('path', { d: arc(150, 135, 405), transform: 'translate(24 44) scale(.18)', 'stroke-width': 14, stroke: 'var(--lv)', 'stroke-linecap': 'round' }), sv('path', { d: 'M34 118h52M34 127h34', opacity: .55 })),
+        h('h2', null, t('cpu')), h('div.tubes', null, cores.map(c => c.el))),
+      h('section.sk', null, list, h('ul.list', null, action('find', 'find', 'findX', () => run('beep').catch(() => {})), action('count', 'sync', null, () => run('time', { t: localNow() }).then(() => { toast(t('synced')); get(); }).catch(() => {})),
+        action('reset', 'restart', null, sure('restQ', 'restX', 'restart', 'restart')), action('off', 'offB', null, sure('offQ', 'offX', 'offB', 'off')), action('warn', 'fac0', null, sure('facQ', 'facX', 'reset', 'factory', { confirm: true }, 1)))))),
+    start: get, live() { if (++n % 2 === 0) get(); }
+  };
+};
+
+// ---------------------------------------------------------------------------
+// Firmware update
+// ---------------------------------------------------------------------------
+async function readPackage(file) {
+  const v = new DataView(await file.slice(0, 128).arrayBuffer());
+  const s = (o, n) => { let r = ''; for (let i = 0, c; i < n && (c = v.getUint8(o + i)); i++) r += String.fromCharCode(c); return r; };
+  if (v.byteLength < 128 || s(0, 4) !== 'GMZF' || v.getUint16(4, true) !== 1) return { err: 'package' };
+  const p = { hw: s(8, 16), lo: v.getUint8(24), hi: v.getUint8(25), kind: v.getUint16(26, true), ver: s(28, 16), size: v.getUint32(44, true) }, r = S.id.rev;
+  p.err = !p.hw || !p.ver || p.kind ? 'package' : p.hw !== S.id.hw ? 'model' : r && (r < p.lo || r > p.hi) ? 'revision' : p.size + 128 !== file.size ? 'size' : '';
+  return p;
+}
+function compare(a, b) {
+  const x = a.split(/[.-]/), y = b.split(/[.-]/);
+  for (let i = 0; i < 3; i++) { const d = (parseInt(x[i]) || 0) - (parseInt(y[i]) || 0); if (d) return d; }
+  return a === b ? 0 : 1;
+}
+VIEWS.update = () => {
+  const inp = h('input.sr', { type: 'file', accept: '.gmz', 'aria-label': t('upPick'), onchange: () => take(inp.files[0]) }), out = h('div.sk', { 'aria-live': 'polite' });
+  const over = on => e => { e.preventDefault(); pick(drop, 'ov', on); };
+  const drop = h('label.drop', { ondragover: over(1), ondragleave: over(0), ondrop: e => { over(0)(e); take(e.dataTransfer.files[0]); } }, inp, ic('update'), h('b', null, t('upPick')), h('span.mu', null, '.gmz'));
+  async function take(file) {
+    if (!file) return;
+    let p;
+    try { p = await readPackage(file); } catch (e) { p = { err: 'package' }; }
+    inp.value = '';
+    const low = S.live && S.live.bat < 20 && !flag(FLAG.charge), k = p.err ? 0 : compare(p.ver, S.id.fw), unfit = p.err === 'model' || p.err === 'revision';
+    out.replaceChildren(h('div.box.sk', null, h('h2.brk', null, file.name), h('dl.kv', null, pairs([p.ver && [t('ver'), 'GeigerOS ' + p.ver + ' ', !p.err && h('span.tag', null, t(k > 0 ? 'vNew' : k < 0 ? 'vOld' : 'vSame'))].filter(Boolean),
+      p.hw && [t('upFor'), p.hw + (p.lo || p.hi < 255 ? ', ' + t('rev', p.lo + '–' + p.hi) : '') + ' ', h('span.tag' + (unfit ? '.bad' : '.good'), null, t(unfit ? 'fitN' : 'fits'))], [t('size'), bytes(file.size)]])),
+      ...[(p.err || low) && h('div.warn', { role: 'alert' }, ic('warn'), h('p', null, t(p.err ? 'e.' + p.err : 'upBat'))),
+        !p.err && !low && h('p.mu', null, t('upKeep')), !p.err && !low && btn(t('upGo', p.ver), () => install(file, p), '.go', 'update')].filter(Boolean)));
+  }
+  const done = session.get('done'), url = 'https://github.com/marvinramm/GMZ-Geiger-Counter/releases';
+  session.set('done');
+  return { el: h('div', null, title('update'), h('div.two', null, h('section.sk', null, ...[done && h('div.box.okb', { role: 'status' }, ic('ok'), h('div', null, h('h2', null, t('upOk', done)))), h('h2', null, t('upCur', S.id.fw)), h('p', null, t('upX', nb(S.id.hw))),
+    h('p.mu', null, t('upWeb'), ' ', h('a.brk', { href: url, target: '_blank', rel: 'noopener noreferrer' }, url.slice(8)))].filter(Boolean)), h('section.sk', null, drop, out))) };
+};
+
+function gateUpdate(c, ver) {
+  const r = ring(), text = h('p', { role: 'status' }), hint = h('p.mu'), head = h('h2', null, 'GeigerOS ' + ver);
+  const say = k => { const s = t(k); if (text.textContent !== s) text.textContent = s; };
+  let since = 0;
+  c.append(r.el, head, text, hint);
+  return {
+    progress(v) { r.set(v, String(Math.floor(v * 100)), '%'); say(v < 1 ? 'upSend' : 'upCheck'); hint.textContent = t('upKeep'); },
+    wait() { since = Date.now(); r.set(1, '100', '%'); say('upWait'); hint.textContent = ''; },
+    end(title, x) {
+      since = 0;
+      r.el.replaceWith(logo());
+      head.textContent = title;
+      text.textContent = x;
+      hint.replaceWith(btn(t('ok'), () => { if (link.ready) gateDown(); else gateUp(gateConnect); go(); }, '.go'));
+    },
+    tick() { if (since && Date.now() - since > 45000) hint.textContent = t('hint'); }
+  };
+}
+async function install(file, p) {
+  link.hold = true;  // no reconnecting while the flash is written
+  gateUp(gateUpdate, p.ver);
+  const g = gate, leave = e => { e.preventDefault(); e.returnValue = ''; };
+  addEventListener('beforeunload', leave);
+  g.progress(0);
+  const r = await upload(file, g.progress);
+  removeEventListener('beforeunload', leave);
+  link.last = Date.now();
+  if (!r.ok && !r.lost) {
+    link.hold = false;
+    g.end(t('upNo'), errText(fail(String(r.err))));
+    if (!link.ws) link.soon();
+    return;
+  }
+  session.set('update', p.ver);
+  g.wait();
+  await wait(DEMO ? 800 : 2500);
+  link.hold = false;
+  if (link.ws) link.drop(); else link.open();
+}
+// Called after every login. True if the page is loaded again or the overlay shows a result
+function afterUpdate() {
+  const v = session.get('update');
+  if (!v) return false;
+  session.set('update');
+  if (S.id.fw === v) {
+    session.set('done', v);
+    location.hash = '#update';
+    if (!DEMO) location.reload();  // the new version comes with its own page
+    else if (shell) setTimeout(go);
+    return !DEMO;
+  }
+  if (!shell) build();
+  if (!gate || !gate.end) gateUp(gateUpdate, v);
+  gate.end(t('upNo'), t('upBack', S.id.fw));
+  emit('conn');
+  return true;
+}
+
+// ---------------------------------------------------------------------------
+root.lang = LANGS[L];
+gateUp(gateConnect);
+link.open();
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 108 108">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4F46E5"/>
+      <stop offset="0.55" stop-color="#7C3AED"/>
+      <stop offset="1" stop-color="#C026D3"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="100" height="100" rx="28" fill="url(#g)"/>
+  <!-- A trefoil made of radio waves around a particle -->
+  <path d="M20.5,51.5A33.5,33.5 0,0 1,37.25,22.49M70.75,22.49A33.5,33.5 0,0 1,87.5,51.5M70.75,80.51A33.5,33.5 0,0 1,37.25,80.51M35.57,49.89A18.5,18.5 0,0 1,43.39,36.35M64.61,36.35A18.5,18.5 0,0 1,72.43,49.89M61.82,68.27A18.5,18.5 0,0 1,46.18,68.27" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="54" cy="51.5" r="7.2" fill="#FDE68A"/>
+</svg>

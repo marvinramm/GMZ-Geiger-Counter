@@ -1,0 +1,38 @@
+name: Build the firmware
+description: Builds GeigerOS and the factory test and makes the files of a release. Needs a checkout.
+
+inputs:
+  out:
+    description: Folder for the files
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: arduino/setup-arduino-cli@v2
+      with:
+        version: 1.5.1
+        repo-token: ${{ github.token }}
+    # About 2 GB. The key changes with the versions in build_release.sh
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: |
+          ~/.arduino15
+          ~/Arduino/libraries
+        key: arduino-${{ runner.os }}-${{ hashFiles('firmware/tools/build_release.sh') }}
+    - name: ESP32 core and libraries
+      if: steps.cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: |
+        bash firmware/tools/build_release.sh --setup
+        rm -rf ~/.arduino15/staging
+    - name: Test the tools
+      shell: bash
+      run: python3 -m unittest discover -s firmware/tools -p "test_*.py"
+    - name: Build
+      shell: bash
+      env:
+        OUT: ${{ inputs.out }}
+        BUILD: ${{ runner.temp }}/firmware-build
+      run: bash firmware/tools/build_release.sh "$OUT"

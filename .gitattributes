@@ -1,0 +1,5 @@
+# Shell scripts need LF, also in a checkout on Windows
+*.sh text eol=lf
+gradlew text eol=lf
+*.gmz binary
+*.keystore binary

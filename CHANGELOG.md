@@ -1,5 +1,44 @@
 # Changelog
 
+GeigerOS and the app GMZ Connect have their own versions. Sections of the firmware are called `[2.0.0]`, those of the app `[app 1.0.0]`.
+The release workflows use the section of their version as release notes, see [docs/RELEASE.md](docs/RELEASE.md).
+
+## [2.0.0] - 2026-12-23
+
+A new firmware for the GMZ-06. **It needs 16 MB of flash and one installation by USB**, because the flash is divided differently than in GeigerOS 1.x. After that, updates work with the app, the web interface and the SD card. See [Install the firmware](README.md#install-the-firmware).
+
+### Added
+- New touch interface based on LVGL, with four main views (ring, needle, CPM, dosimeter), a history of the last 60 minutes and eight accent colours.
+- French, Spanish, Italian and Dutch in addition to English and German.
+- Wi-Fi with a web interface, in the device's own network or in the user's network. Browsers log in with a PIN shown on the display.
+- Updates with the app over Bluetooth, with the web interface and with the SD card. All three use the same `.gmz` package. The device checks the hardware model, the board revision and the checksum, and returns to the previous version if the new one doesn't start properly.
+- Calibration of an external tube by comparison with the internal one.
+- Automatic averaging window, and the statistical uncertainty of the count rate.
+- Separate factory test firmware for newly built boards. It stores the board revision in the device.
+- Animated boot screen, a guided first setup in nine steps and an own name for the device.
+- Smooth scrolling with the scroll function of the display controller.
+- The device counts the charging cycles of the battery, from this version on.
+
+### Changed
+- The charging symbol stays calm when the battery is almost full.
+- Bluetooth: new protocol with commands, settings, logs and updates, see [docs/PROTOCOL.md](docs/PROTOCOL.md). A phone is paired with a 6-digit code. Apps for GeigerOS 1.x don't work with it.
+- The device is called `GMZ-<serial number>` for Bluetooth and Wi-Fi.
+- Work is divided between both cores: display, touch, clicks and pulse interrupts on core 1, measurement, SD card, commands, Bluetooth and Wi-Fi on core 0.
+- The update file on the SD card is called `firmware.gmz` instead of `firmware.bin`.
+- The dead time in the correction of the CPM is the one of the selected tube, before it was 200 µs for all tubes.
+- Libraries: LVGL, NimBLE-Arduino and ArduinoJson instead of TFT_eSPI and the BLE library of the ESP32 core.
+
+### Removed
+- Restricted mode (`ADMIN.txt`) and the placeholders for boot logos.
+
+## [app 1.0.0] - Unreleased
+
+First version of GMZ Connect for GeigerOS 2, for Android 10 and newer.
+
+- Live values, settings, timed counts, tube calibration and the logs on the SD card over Bluetooth LE.
+- Firmware updates that are offered only if they fit the hardware of the connected device.
+- English, German, French, Spanish, Italian and Dutch.
+
 ## GeigerOS 1.5.1 – GMZ-06
 
 License cleanup and ESP32 core 3.x. The measurement method is unchanged; a change to the display is noted below.
@@ -9,7 +48,7 @@ License cleanup and ESP32 core 3.x. The measurement method is unchanged; a chang
 - The CPM graph is redrawn by new code. It replaces a function by another author that had no license.
 - The analog meter names its author (Bodmer) and license (FreeBSD).
 - The firmware is now built with the ESP32 Arduino core 3.x (3.3.10). Backlight and buzzer use its new LEDC functions, and the SD card shares the SPI object of the display. The 2.0.x core no longer works.
-- Ready-made firmware for the PRO variant, with instructions for SD card and USB in the README.
+- Ready-made firmware, with instructions for SD card and USB in the README.
 - Fix: the update by SD card no longer ends in an endless restart loop when a `firmware.bak` from an earlier update is on the card. The file is now renamed before the update instead of after it.
 - Fix: a removed SD card is unmounted, so a card inserted later is read correctly.
 - New file `THIRD-PARTY-NOTICES.md` with the licenses of the libraries in the compiled firmware.
@@ -24,7 +63,7 @@ measurement method are unchanged.
 - Tube parameters (dead time, conversion factor, high voltage) in one table instead of five copies of the
   same code; the same for the tissue weighting factors, EEPROM addresses, BLE characteristics and log texts.
 - Display configuration moved into the sketch (`build_opt.h`), so the stock TFT_eSPI library can be used.
-- Variant (`TYPE`) can be set from the build command; release binaries for PRO, Lite and Lite+.
+- The equipment of the board (`TYPE`) can be set from the build command; ready-made binaries in the release.
 - Customer logos removed from the firmware; `CustomLogoSmall1/2` are neutral placeholders now.
 
 **Fixes**
@@ -47,6 +86,6 @@ measurement method are unchanged.
 
 | Version | Hardware | Notes |
 |---|---|---|
-| 1.10 – 1.4.3 | GMZ-06 | Two tube inputs, BLE and GMZ Connect app, timed count, restricted mode, variants |
+| 1.10 – 1.4.3 | GMZ-06 | Two tube inputs, BLE and GMZ Connect app, timed count, restricted mode |
 | 0.95 – 1.05 | GMZ-05 | 3.95" display, external tube profiles, Wi-Fi configuration portal |
 | 0.7 – 0.9 | GMZ-04 | First GeigerOS on the M.2 hardware (Jugend forscht 2021) |

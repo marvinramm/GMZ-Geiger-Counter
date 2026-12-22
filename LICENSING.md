@@ -4,7 +4,7 @@
 
 Unless noted otherwise below, everything in this repository is licensed under the
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-(CC BY-NC-SA 4.0). This covers the firmware (GeigerOS), the hardware design files (schematics, Gerber files,
+(CC BY-NC-SA 4.0). This covers the firmware (GeigerOS), the app (GMZ Connect), the hardware design files (schematics, Gerber files,
 BOMs, housing files), the documentation, the images and the measurement data, including the files attached to
 the releases. The full legal text is in [`LICENSE`](LICENSE).
 
@@ -50,9 +50,9 @@ battery rules.
 
 ## Third-party software
 
-The compiled firmware in the releases contains the ESP32 Arduino core (LGPL 2.1) and libraries of other authors. They keep
-their own licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). The analog meter in `firmware/GeigerOS/Display.cpp`
-is based on an example by Bodmer and stays under the FreeBSD license.
+The compiled firmware and the app in the releases contain software and fonts of other authors, among them the ESP32 Arduino core
+(LGPL 2.1). They keep their own licenses, see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). This also applies to the characters
+and icons in `firmware/GeigerOS/src/ui/Fonts.c` (SIL Open Font License 1.1).
 
 ---
 

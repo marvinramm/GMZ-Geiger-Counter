@@ -1,6 +1,9 @@
 build/
+/firmware/release/
 *.bin
+*.gmz
 *.elf
 *.map
 __pycache__/
+signing.properties
 .DS_Store

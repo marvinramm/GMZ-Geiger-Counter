@@ -33,13 +33,10 @@ attached to the [releases](../../../releases).
 - High voltage 250–450 V, set by a PWM signal on the TLC555 converter (MMBTA44, 10 mH, 1 kV capacitors,
   4.7 MΩ anode resistors)
 - RGB status LED, buzzer, RTC, micro SD, USB-C with CP2102N
-- One board for three variants – the BOMs list what is fitted:
+- 16 MB flash (IC5, W25Q128). The schematic also allows a 4 MB chip (W25Q32), but GeigerOS 2 needs 16 MB
+- Bill of materials: [`GMZ-06_rev2_bom.csv`](GMZ-06/GMZ-06_rev2_bom.csv)
 
-| BOM | Variant |
-|---|---|
-| [`GMZ-06_rev2_bom_PRO.csv`](GMZ-06/GMZ-06_rev2_bom_PRO.csv) | Internal and external tube, RTC, SD, USB-serial |
-| [`GMZ-06_rev2_bom_Lite.csv`](GMZ-06/GMZ-06_rev2_bom_Lite.csv) | Internal tube only, without RTC, SD and USB-serial converter |
-| [`GMZ-06_rev2_bom_LitePlus.csv`](GMZ-06/GMZ-06_rev2_bom_LitePlus.csv) | External tube only |
+A newly built board can be checked with the [factory test](../firmware/README.md#factory-test).
 
 ## BOM format
 

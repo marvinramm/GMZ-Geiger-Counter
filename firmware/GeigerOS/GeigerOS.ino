@@ -1,83 +1,72 @@
 // SPDX-License-Identifier: CC-BY-NC-SA-4.0
 // Copyright (c) 2021-2026 Marvin Ramm - https://github.com/marvinramm
 //
-// GeigerOS - firmware for the GMZ-06 Geiger counter
-//
-// Licensed under CC BY-NC-SA 4.0 (see LICENSE and LICENSING.md).
-// Commercial use only with the author's written permission.
-//
-// Build (Arduino IDE / arduino-cli, ESP32 core 3.x):
-//   Board:            ESP32 Dev Module
-//   CPU frequency:    240 MHz (WiFi/BT)
-//   Flash:            4 MB, QIO, 80 MHz
-//   Partition scheme: Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)
-//   Upload speed:     921600
-// Library: TFT_eSPI (display settings come from build_opt.h in this folder)
-//
-// Task split: core 1 runs this loop (measurement, UI, BLE),
-// core 0 runs Task1code() for the status LED and the alarm tone.
-// Pulses from the tubes are counted in interrupts (Measure.cpp).
+// GeigerOS - firmware of the Geiger counter GMZ-06. An overview of the source code is in README.md.
 
-#include "Display.h"
-#include "ESP32_BLE.h"
-#include "ESP32_SD.h"
-#include "Functions.h"
-#include "Measure.h"
-#include "Settings.h"
+#include "src/app/Device.h"
+#include "src/app/Io.h"
+#include "src/app/Settings.h"
+#include "src/app/Updater.h"
+#include "src/core/Version.h"
+#include "src/hal/Board.h"
+#include "src/hal/Clock.h"
+#include "src/hal/Panel.h"
+#include "src/net/Ble.h"
+#include "src/ui/Lvgl.h"
+#include "src/ui/Remote.h"
+#include "src/ui/Ui.h"
+#if GMZ_FACTORY_TEST
+#include "src/factory/Factory.h"
+#endif
 
-static const unsigned long MEASURE_INTERVAL_MS = 1000;
-static const unsigned long DISPLAY_INTERVAL_MS = 500;
+static void memory(const char *stage) {
+#ifdef GMZ_DEBUG
+  Serial.printf("%-9s %6u free, largest block %u\n", stage, (unsigned)esp_get_free_heap_size(), (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+#endif
+}
 
-static unsigned long LastMeasurement;
-static unsigned long LastDisplayUpdate;
-static unsigned long LastTouch;
+SET_LOOP_TASK_STACK_SIZE(10 * 1024);  // LVGL draws in this task
 
 void setup() {
-  HardwareInit();
+  board::begin();  // first of all: keeps the supply on
+  Serial.begin(115200);
+  memory("start");
+  settings::begin();
+  Settings s = settings::get();
+  panel::begin();
+  if (s.touch.valid()) panel::setCalibration(s.touch);
+  rtc::begin();
+  gfx::begin();
+  memory("display");
+#if GMZ_FACTORY_TEST
+  factory::begin();
+#else
+  device::begin();
+  memory("device");
+  io::begin();
+  memory("io");
+  ui::begin();
+  memory("ui");
+  io::post([] {  // takes a moment, so it runs on the other core during the start animation
+    ble::begin();
+    memory("ble");
+  });
+  board::enableResetButton(true);
+  Serial.printf("\nGeigerOS %s, %s, %u\n", GEIGEROS_VERSION, GMZ_HW_MODEL, (unsigned)board::serialNumber());
+#endif
 }
 
 void loop() {
-  // Once per second: battery, count rate, dose, alarms, high voltage, SD card
-  if (millis() - LastMeasurement >= MEASURE_INTERVAL_MS) {
-    LastMeasurement = millis();
-
-    CalculateBATVoltage();
-    CalculateCPM();
-    CalculateDose();
-    SetFullDoseLevel();
-    SetDoseLevel();
-    SetMaxDoseRate();
-    UpdateSDStat();
-    UpdateCPMPotency();
-
-    // A custom external tube uses its own voltage setting
-    if ((GeigerTubeModel == 4) && !SelectIntExtTube) {
-      SetHV(CustomHVLevel);
-    } else {
-      SetHV(HVLevel);
-    }
-
-    SerialLog();
+#if GMZ_FACTORY_TEST
+  factory::loop();
+#else
+  ui::loop();
+  remote::loop();
+  // After an update the previous version comes back if this one doesn't run stably
+  static bool confirmed = false;
+  if (!confirmed && millis() > 15000) {
+    confirmed = true;
+    updater::confirm();
   }
-
-  // Backlight timeout
-  bool backlightOff = (DTimeout != DISPLAY_TIMEOUT_OFF_MS) && (millis() - LastTouch >= DTimeout);
-  SetDisplayBrightness(backlightOff ? 0 : DBright);
-
-  // Every 500 ms (or on request): clock, screen and Bluetooth values
-  if ((millis() - LastDisplayUpdate >= DISPLAY_INTERVAL_MS) || ForceUpdateDisplay) {
-    LastDisplayUpdate = millis();
-
-    ReadRTC();
-    UpdateDisplay();
-    BLELoop();
-
-    ForceUpdateDisplay = false;
-  }
-
-  if (DisplayPressed()) {
-    LastTouch = millis();
-  }
-
-  ReadTouchScreen();
+#endif
 }

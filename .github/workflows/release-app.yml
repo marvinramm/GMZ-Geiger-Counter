@@ -1,0 +1,113 @@
+name: Release app
+
+# Runs when a tag like app-v1.0.0 is pushed, or manually via Actions → Release app → "Run workflow"
+# (the tag is then made from versionName in app/mobile/build.gradle.kts). See docs/RELEASE.md.
+on:
+  push:
+    tags: ["app-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-app
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash .github/scripts/release-version.sh app/mobile/build.gradle.kts \
+            's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' app-v "app "
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      - name: Private key from the repository secrets
+        env:
+          GMZ_KEYSTORE_BASE64: ${{ secrets.GMZ_KEYSTORE_BASE64 }}
+          GMZ_KEYSTORE_PASSWORD: ${{ secrets.GMZ_KEYSTORE_PASSWORD }}
+          GMZ_KEY_ALIAS: ${{ secrets.GMZ_KEY_ALIAS }}
+          GMZ_KEY_PASSWORD: ${{ secrets.GMZ_KEY_PASSWORD }}
+        run: bash .github/scripts/app-signing.sh prepare
+
+      - name: Test and build
+        working-directory: app
+        env:
+          GMZ_KEYSTORE_FILE: ${{ runner.temp }}/gmz-release.keystore
+          GMZ_KEYSTORE_PASSWORD: ${{ secrets.GMZ_KEYSTORE_PASSWORD }}
+          GMZ_KEY_ALIAS: ${{ secrets.GMZ_KEY_ALIAS }}
+          GMZ_KEY_PASSWORD: ${{ secrets.GMZ_KEY_PASSWORD }}
+        run: bash ./gradlew :mobile:testDebugUnitTest :mobile:assembleRelease --no-daemon
+
+      - name: Remove the private key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/gmz-release.keystore"
+
+      - name: Check the signature
+        run: |
+          mkdir out
+          cp app/mobile/build/outputs/apk/release/mobile-release.apk "out/GMZ-Connect-$VERSION.apk"
+          bash .github/scripts/app-signing.sh check "out/GMZ-Connect-$VERSION.apk"
+          cd out && sha256sum "GMZ-Connect-$VERSION.apk" > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: app
+          path: out
+      - name: Checksums and release notes
+        run: |
+          (cd out && sha256sum --check --strict SHA256SUMS.txt)
+          bash .github/scripts/release-notes.sh "app $VERSION" "$TAG" .github/release-app.md > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+      # Never "latest": /releases/latest has to stay the firmware
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: GMZ Connect ${{ env.VERSION }}
+          body_path: release-notes.md
+          make_latest: false
+          fail_on_unmatched_files: true
+          files: |
+            out/GMZ-Connect-*.apk
+            out/SHA256SUMS.txt

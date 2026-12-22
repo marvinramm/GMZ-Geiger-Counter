@@ -1,152 +1,130 @@
 # Third-party software in GeigerOS
 
-The source code in this repository does not contain these libraries (except the part named below), but the **compiled firmware** (the `.bin` files in the
-[releases](../../releases)) does. They belong to their authors and keep their own licences. The licence of this project
-(see [LICENSING.md](LICENSING.md)) does not apply to them and does not restrict any right these licences give you.
+The **compiled firmware** in the [releases](../../releases) contains software and fonts of other authors. They belong to their authors and
+keep their own licences. The licence of this project (see [LICENSING.md](LICENSING.md)) does not apply to them and does not restrict any
+right these licences give you.
 
 | Component | Licence |
 |---|---|
 | [ESP32 Arduino core](https://github.com/espressif/arduino-esp32) | LGPL-2.1 or later |
-| [ESP-IDF and the libraries it contains (FreeRTOS, lwIP, Mbed TLS, Bluedroid, newlib and others)](https://github.com/espressif/esp-idf) | Apache-2.0; parts under MIT, BSD and similar licences, see the [list of Espressif](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32/COPYRIGHT.html) |
-| [BLE library of the ESP32 core (ESP32 BLE Arduino)](https://github.com/nkolban/ESP32_BLE_Arduino) | Apache-2.0 |
-| [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | BSD-2-Clause (FreeBSD), parts MIT and BSD by Adafruit |
+| [ESP-IDF and the libraries it contains (FreeRTOS, lwIP, Mbed TLS, newlib and others)](https://github.com/espressif/esp-idf) | Apache-2.0; parts under MIT, BSD and similar licences, see the [list of Espressif](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32/COPYRIGHT.html) |
+| [LVGL](https://github.com/lvgl/lvgl) 9.6 | MIT |
+| [QR Code generator](https://github.com/nayuki/QR-Code-generator) by Project Nayuki, part of LVGL | MIT |
+| [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) 2.3 with the Apache Mynewt NimBLE stack | Apache-2.0 |
+| [TinyCrypt](https://github.com/intel/tinycrypt) and [micro-ecc](https://github.com/kmackay/micro-ecc), part of NimBLE-Arduino | BSD-3-Clause, BSD-2-Clause |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson) 7 | MIT |
+| [Montserrat](https://github.com/JulietaUla/Montserrat) Medium (texts on the display) | SIL OFL 1.1 |
+| [Font Awesome 5 Free](https://fontawesome.com) (icons on the display) | SIL OFL 1.1 |
 
-**In the source code:** the analog meter in `firmware/GeigerOS/Display.cpp` is based on the example *TFT_Meter* of TFT_eSPI by Bodmer
-and stays under the FreeBSD licence reproduced below.
+**In the source code:** this repository does not contain the libraries, but `firmware/GeigerOS/src/ui/Fonts.c` contains the characters of
+Montserrat and Font Awesome 5 Free as bitmaps, made with `firmware/tools/make_fonts.py`. This file stays under the SIL Open Font License.
 
-**Earlier versions:** GeigerOS up to 1.5.0 was linked with the library [PCF8563](https://github.com/Bill2462/PCF8563-Arduino-Library)
-(GPL-3.0). Since 1.5.1 GeigerOS has its own driver for the clock chip (`Rtc.cpp`), written from the NXP data sheet.
+**Earlier versions:** GeigerOS 1.x used other libraries, among them TFT_eSPI. Their notices are in the
+[version of this file for 1.5.1](https://github.com/marvinramm/GMZ-Geiger-Counter/blob/v1.5.1/THIRD-PARTY-NOTICES.md).
+
+## App
+
+GMZ Connect uses [AndroidX with Jetpack Compose and Material 3](https://github.com/androidx/androidx),
+[Kotlin](https://github.com/JetBrains/kotlin) and [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), all under the
+[Apache License 2.0](#apache-license-20).
 
 ## Relinking (LGPL)
 
 The LGPL lets you replace the LGPL parts of the firmware with your own version. Everything needed for that is here: the complete
-source code of GeigerOS is in [`firmware/`](firmware/); the README files name the board settings and the libraries. You may modify
-GeigerOS for this purpose and reverse engineer it to debug such changes.
+source code of GeigerOS is in [`firmware/`](firmware/), and [firmware/README.md](firmware/README.md) names the board settings and the
+libraries. You may modify GeigerOS for this purpose and reverse engineer it to debug such changes.
 
 ## Licence texts
 
-### TFT_eSPI
+### LVGL
 
 ```text
-The original starting point for this library was the Adafruit_ILI9341
-library in January 2015.
+MIT licence
+Copyright (c) 2025 LVGL Kft
 
-The licence for that library is MIT.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-The first evolution of the library that led to TFT_eSPI is recorded here:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-https://www.instructables.com/id/Arduino-TFT-display-and-font-library/
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
 
-Adafruit_ILI9341 ORIGINAL LIBRARY HEADER:
+### QR Code generator
 
-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvStartvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-  This is our library for the Adafruit  ILI9341 Breakout and Shield
-  ----> http://www.adafruit.com/products/1651
+```text
+QR Code generator library (C)
 
-  Check out the links above for our tutorials and wiring diagrams
-  These displays use SPI to communicate, 4 or 5 pins are required to
-  interface (RST is optional)
-  Adafruit invests time and resources providing this open source code,
-  please support Adafruit and open-source hardware by purchasing
-  products from Adafruit!
+Copyright (c) Project Nayuki. (MIT License)
+https://www.nayuki.io/page/qr-code-generator-library
 
-  Written by Limor Fried/Ladyada for Adafruit Industries.
-  MIT license, all text above must be included in any redistribution
-  
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^End^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions:
+- The above copyright notice and this permission notice shall be included in
+  all copies or substantial portions of the Software.
+- The Software is provided "as is", without warranty of any kind, express or
+  implied, including but not limited to the warranties of merchantability,
+  fitness for a particular purpose and noninfringement. In no event shall the
+  authors or copyright holders be liable for any claim, damages or other
+  liability, whether in an action of contract, tort or otherwise, arising from,
+  out of or in connection with the Software or the use or other dealings in the
+  Software.
+```
 
+### ArduinoJson
 
-Selected functions from the Adafruit_GFX library (as it was in 2015) have
-been imported into the TFT_eSPI.cpp file and modified to improve
-performance, add features and make them compatible with the ESP8266 and
-ESP32.
+```text
+The MIT License (MIT)
+---------------------
 
-The fonts from the Adafruit_GFX and Button functions were added later.
-The fonts can be found with the license.txt file in the "Fonts\GFXFF"
-folder.
+Copyright © 2014-2025, Benoit BLANCHON
 
-The Adafruit_GFX functions are covered by the BSD licence.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
 
-Adafruit_GFX ORIGINAL LIBRARY LICENSE:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvStartvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
 
-Software License Agreement (BSD License)
+### NimBLE-Arduino
 
-Copyright (c) 2012 Adafruit Industries.  All rights reserved.
+Licensed under the [Apache License 2.0](#apache-license-20), with this notice:
 
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
+```text
+esp-nimble-cpp
+NimBLE-Arduino
+Copyright 2020-2025 Ryan Powell <ryan@nable-embedded.io> and
+esp-nimble-cpp, NimBLE-Arduino contributors.
 
-- Redistributions of source code must retain the above copyright notice,
-  this list of conditions and the following disclaimer.
-- Redistributions in binary form must reproduce the above copyright notice,
-  this list of conditions and the following disclaimer in the documentation
-  and/or other materials provided with the distribution.
+The Initial Developer of some parts of this library, which are copied from,
+derived from, or inspired by is, esp32-snippets, Copyright 2017 Neil Kolban.
 
-THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
-AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
-IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
-ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
-LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
-CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
-SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
-INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
-CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
-ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
-POSSIBILITY OF SUCH DAMAGE.
+If this library is used for commercial purposes, it is requested that the user consider
+making a donation and/or sponsoring this project to support it's ongoing development.
+```
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^End^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+### TinyCrypt
 
-Due to the evolution of the TFT_eSPI library the original code may no longer
-be recognisable, however in most cases the function names can be used as a
-reference point since the aim is to retain a level of compatibility with
-the popular Adafruit_GFX graphics functions.
+```text
+Copyright (c) 2017, Intel Corporation. All rights reserved.
 
-Contributions from other authors are recorded on GitHub:
-https://github.com/Bodmer/TFT_eSPI
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
 
-The major addition to the original library was the addition of fast
-rendering proportional fonts of different sizes as documented here:
+  - Redistributions of source code must retain the above copyright notice, this
+      list of conditions and the following disclaimer.
 
-https://www.instructables.com/id/Arduino-TFT-display-and-font-library/
+  - Redistributions in binary form must reproduce the above copyright notice,
+      this list of conditions and the following disclaimer in the documentation
+      and/or other materials provided with the distribution.
 
-The larger fonts are "Run Length Encoded (RLE)", this was done to
-reduce the font memory footprint for AVR processors that have limited
-FLASH, with the added benefit of a significant improvement in rendering
-speed.
+  - Neither the name of the Intel Corporation nor the names of its contributors
+      may be used to endorse or promote products derived from this software
+      without specific prior written permission.
 
-In 2016 the library evolved significantly to support the ESP8266 and then
-the ESP32. In 2017 new Touch Screen functions were added and a new Sprite
-class called TFT_eSprite to permit "flicker free" screen updates of complex
-graphics.
-
-In 2018 anti-aliased fonts were added along with a Processing font conversion
-sketch.
-
-In 2019 the library was adapted to be able to use it with any 32-bit Arduino
-compatible processor. It will run on 8-bit and 16-bit processors but will be
-slow due to extensive use of 32-bit variables.
-
-Many of the example sketches are original work that contain code created
-for my own projects. For all the original code the FreeBSD licence applies
-and is compatible with the GNU GPL.
-
-vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvStartvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv
-Software License Agreement (FreeBSD License)
-
-Copyright (c) 2023 Bodmer (https://github.com/Bodmer)
-
-All rights reserved.
-
-Redistribution and use in source and binary forms, with or without
-modification, are permitted provided that the following conditions are met:
-
-1. Redistributions of source code must retain the above copyright notice, this
-   list of conditions and the following disclaimer.
-2. Redistributions in binary form must reproduce the above copyright notice,
-   this list of conditions and the following disclaimer in the documentation
-   and/or other materials provided with the distribution.
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
 ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
@@ -154,15 +132,138 @@ WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
 DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
 ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
 (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
-LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
-ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
 
-The views and conclusions contained in the software and documentation are those
-of the authors and should not be interpreted as representing official policies,
-either expressed or implied, of the FreeBSD Project.
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^End^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+### micro-ecc
+
+```text
+Copyright (c) 2014, Kenneth MacKay
+All rights reserved.
+
+https://github.com/kmackay/micro-ecc
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+```
+
+### Montserrat and Font Awesome 5 Free
+
+```text
+Copyright 2011 The Montserrat Project Authors (https://github.com/JulietaUla/Montserrat)
+
+Copyright (c) 2022 Fonticons, Inc. (https://fontawesome.com)
+with Reserved Font Name: "Font Awesome".
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+-----------------------------------------------------------
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+-----------------------------------------------------------
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting -- in part or in whole -- any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION & CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
 
 ### Apache License 2.0

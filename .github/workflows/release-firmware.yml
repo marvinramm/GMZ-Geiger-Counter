@@ -1,0 +1,81 @@
+name: Release firmware
+
+# Runs when a tag like v2.0.0 is pushed, or manually via Actions → Release firmware → "Run workflow"
+# (the tag is then made from GEIGEROS_VERSION in Version.h). See docs/RELEASE.md.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-firmware
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash .github/scripts/release-version.sh firmware/GeigerOS/src/core/Version.h \
+            's/^#define[[:space:]]*GEIGEROS_VERSION[[:space:]]*"\([^"]*\)".*/\1/p' v ""
+
+  build:
+    needs: version
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/firmware
+        with:
+          out: out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.version.outputs.tag }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: firmware
+          path: out
+      - name: Checksums and release notes
+        run: |
+          (cd out && sha256sum --check --strict SHA256SUMS.txt)
+          bash .github/scripts/release-notes.sh "$VERSION" "$TAG" .github/release-firmware.md > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          target_commitish: ${{ github.sha }}
+          name: GeigerOS ${{ env.VERSION }} – GMZ-06
+          body_path: release-notes.md
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            out/GeigerOS-*-GMZ-06.gmz
+            out/GeigerOS-*-GMZ-06_full.bin
+            out/GMZ-06-FactoryTest-*_full.bin
+            out/firmware.json
+            out/SHA256SUMS.txt
