@@ -3,6 +3,11 @@
 GeigerOS and the app GMZ Connect have their own versions. Sections of the firmware are called `[2.0.0]`, those of the app `[app 1.0.0]`.
 The release workflows use the section of their version as release notes, see [docs/RELEASE.md](docs/RELEASE.md).
 
+## [2.0.1] - 2026-12-23
+
+### Fixed
+- Factory test: the test "Display controller" is removed. It failed on working devices, because the display can't be read back on this board. The tester still judges the display by eye. Don't use the factory test of 2.0.0.
+
 ## [2.0.0] - 2026-12-23
 
 A new firmware for the GMZ-06. **It needs 16 MB of flash and one installation by USB**, because the flash is divided differently than in GeigerOS 1.x. After that, updates work with the app, the web interface and the SD card. See [Install the firmware](README.md#install-the-firmware).

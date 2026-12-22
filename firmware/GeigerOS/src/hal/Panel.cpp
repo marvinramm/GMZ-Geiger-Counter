@@ -191,20 +191,6 @@ void fill(uint16_t color) {
   for (int y = 0; y < HEIGHT; y++) draw(0, y, WIDTH, 1, row);
 }
 
-bool readId(uint32_t &id) {
-  // 0xD3: read ID4, a dummy byte followed by 00 94 88
-  SPI.beginTransaction(READ);
-  digitalWrite(PIN_CS, LOW);
-  digitalWrite(PIN_DC, LOW);
-  SPI.transfer(0xD3);
-  digitalWrite(PIN_DC, HIGH);
-  id = 0;
-  for (int i = 0; i < 4; i++) id = id << 8 | SPI.transfer(0);
-  digitalWrite(PIN_CS, HIGH);
-  SPI.endTransaction();
-  return (id & 0xFFFF) == 0x9488;
-}
-
 // --- Touch -----------------------------------------------------------------
 
 bool touched() {

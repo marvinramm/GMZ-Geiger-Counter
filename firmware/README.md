@@ -107,7 +107,7 @@ The same sketch, built with `GMZ_FACTORY_TEST=1`. It is made for checking a newl
 
 1. Copy the GeigerOS package to an SD card as `firmware.gmz` and insert the card.
 2. Flash `GMZ-06-FactoryTest-<version>_full.bin` by USB to `0x0`, as described in the [main README](../README.md#first-installation-or-change-from-geigeros-1x).
-3. Calibrate the touch, set the board revision and start. Processor and flash, display controller, clock, SD card, battery voltage, Wi-Fi, Bluetooth and the internal tube are tested automatically. The test then asks for display, touch, LED, buzzer, charging circuit, high voltage, external tube and power button. Single tests can be repeated.
+3. Calibrate the touch, set the board revision and start. Processor and flash, clock, SD card, battery voltage, Wi-Fi, Bluetooth and the internal tube are tested automatically. The test then asks for display, touch, LED, buzzer, charging circuit, high voltage, external tube and power button. Single tests can be repeated.
 4. The revision and the result are stored in the device. A report is written to `/GMZ_Data/FactoryTest/` on the SD card and to the USB port (115200 baud).
 5. If everything is all right, install GeigerOS from the SD card with the button at the end.
 

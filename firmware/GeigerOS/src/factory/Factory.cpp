@@ -32,14 +32,14 @@ namespace factory {
 
 enum class State : uint8_t { Open, Running, Passed, Failed, Skipped };
 enum Test : uint8_t {
-  Processor, Controller, RealTimeClock, Card, Battery, Wireless, Ble, TubeInternal,        // automatic
+  Processor, RealTimeClock, Card, Battery, Wireless, Ble, TubeInternal,        // automatic
   Colors, Touch, Led, Buzzer, Charging, HighVoltage, TubeExternal, PowerButton, TEST_COUNT  // with the tester
 };
 static constexpr int AUTOMATIC = Colors;
 
 struct Info { const char *en, *de; };
 static const Info NAMES[TEST_COUNT] = {
-  { "Processor, flash, RAM", "Prozessor, Flash, RAM" }, { "Display controller", "Display-Controller" }, { "Real-time clock", "Echtzeituhr" },
+  { "Processor, flash, RAM", "Prozessor, Flash, RAM" }, { "Real-time clock", "Echtzeituhr" },
   { "SD card", "SD-Karte" }, { "Battery voltage", "Akkuspannung" }, { "Wi-Fi", "WLAN" }, { "Bluetooth", "Bluetooth" },
   { "Internal tube", "Internes Zählrohr" }, { "Display and backlight", "Display und Licht" }, { "Touch", "Touch" }, { "Status LED", "Status-LED" },
   { "Buzzer", "Summer" }, { "Charging circuit", "Ladeschaltung" }, { "High voltage", "Hochspannung" }, { "External tube", "Externes Zählrohr" },
@@ -172,11 +172,8 @@ static void testInternalTube() {
 }
 
 static void automatic(void *) {
-  static void (*const RUN[AUTOMATIC])() = { testProcessor, [] {
-    uint32_t id;
-    bool ok = panel::readId(id);
-    finish(Controller, ok, ok ? String("ILI9488") : String("ID ") + String(id, HEX));
-  }, testClock, testCard, testBattery, testWireless, testBle, testInternalTube };
+  // The display can't be read back on this board, so only the tester can judge it
+  static void (*const RUN[AUTOMATIC])() = { testProcessor, testClock, testCard, testBattery, testWireless, testBle, testInternalTube };
   for (int i = 0; i < AUTOMATIC; i++) {
     if (states[i] != State::Open) continue;  // only what is new or has to be repeated
     states[i] = State::Running;
@@ -583,7 +580,7 @@ static void showStart() {
   label(p, L("Factory test", "Werkstest"), &font_title);
   label(p, (board::deviceName() + "  -  " GMZ_HW_MODEL).c_str(), &font_text, MUTED);
   lv_obj_t *c = card(p);
-  stepRow(c, L("Board revision", "Platinen-Revision"), String(revision), [](int d) {
+  stepRow(c, L("Revision", "Revision"), String(revision), [](int d) {
     revision = constrain(revision + d, 1, 99);
     return String(revision);
   });

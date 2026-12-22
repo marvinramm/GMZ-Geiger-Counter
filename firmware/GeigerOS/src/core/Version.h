@@ -5,7 +5,7 @@
 
 #pragma once
 
-#define GEIGEROS_VERSION "2.0.0"
+#define GEIGEROS_VERSION "2.0.1"
 #define GMZ_HW_MODEL     "GMZ-06"
 #define GMZ_PROTOCOL     1
 #define GMZ_REV_MIN      0  // 0 = revision not set by the factory test

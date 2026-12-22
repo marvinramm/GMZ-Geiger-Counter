@@ -33,8 +33,6 @@ void blank(bool on);  // black, without changing the picture memory
 void draw(int x, int y, int w, int h, const uint16_t *pixels);
 void fill(uint16_t color);
 
-// Reads back the controller status, false if no display answers
-bool readId(uint32_t &id);
 
 bool touched();                              // from the interrupt line, very fast
 bool readRaw(uint16_t &x, uint16_t &y);      // filtered raw values
