@@ -2,12 +2,16 @@
 
 ## GeigerOS 1.5.1 – GMZ-06
 
-License cleanup. The measurement method is unchanged; a change to the display is noted below.
+License cleanup and ESP32 core 3.x. The measurement method is unchanged; a change to the display is noted below.
 
 - The library PCF8563 (GPL-3.0) is replaced by an own driver for the clock chip (`Rtc.cpp`). The GPL does not fit the noncommercial
   license of GeigerOS, so please do not redistribute the binaries of 1.5.0 and earlier.
 - The CPM graph is redrawn by new code. It replaces a function by another author that had no license.
 - The analog meter names its author (Bodmer) and license (FreeBSD).
+- The firmware is now built with the ESP32 Arduino core 3.x (3.3.10). Backlight and buzzer use its new LEDC functions, and the SD card shares the SPI object of the display. The 2.0.x core no longer works.
+- Ready-made firmware for the PRO variant, with instructions for SD card and USB in the README.
+- Fix: the update by SD card no longer ends in an endless restart loop when a `firmware.bak` from an earlier update is on the card. The file is now renamed before the update instead of after it.
+- Fix: a removed SD card is unmounted, so a card inserted later is read correctly.
 - New file `THIRD-PARTY-NOTICES.md` with the licenses of the libraries in the compiled firmware.
 
 ## GeigerOS 1.5.0 – GMZ-06, public release

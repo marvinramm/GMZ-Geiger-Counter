@@ -47,6 +47,10 @@ unsigned int MaxDoseUnit = 0;          // 0 - uSv/h, 1 - mSv/h, 2 - Sv/h, 3 - mR
 float MaxDoseRate;
 volatile bool TriggerLedOn = false;
 unsigned int BuzzerCh = 1;
+
+// LEDC channels. Backlight and buzzer are in different channel groups, so the
+// tone frequency never changes the timer of the backlight. The high voltage
+// (analogWrite in SetHV) gets its own timer from the ESP32 core.
 static const unsigned int BACKLIGHT_CH = 10;
 bool EEPROMValid = true;
 unsigned int HVLevel = 4;
@@ -96,8 +100,7 @@ void HardwareInit() {
   Serial.print("SN: ");
   Serial.println(GetSerialNumber());
 
-  ledcSetup(BACKLIGHT_CH, 10000, 8);
-  ledcAttachPin(D_BL, BACKLIGHT_CH);
+  ledcAttachChannel(D_BL, 10000, 8, BACKLIGHT_CH);
 
   SetDisplayBrightness(0);
 
@@ -192,7 +195,7 @@ void Task1code(void *pvParameters) {
 // ---------------------------------------------------------------------------
 
 void SetDisplayBrightness(unsigned int brightness) {  // 0 - 255
-  ledcWrite(BACKLIGHT_CH, min(brightness, 255u));
+  ledcWrite(D_BL, min(brightness, 255u));
 }
 
 // ---------------------------------------------------------------------------
@@ -274,8 +277,8 @@ void SetMaxDoseRate() {
 // ---------------------------------------------------------------------------
 
 void ESPTone(unsigned int frequency, unsigned long duration) {
-  ledcAttachPin(BUZZER, BuzzerCh);
-  ledcWriteTone(BuzzerCh, frequency);
+  ledcAttachChannel(BUZZER, frequency, 10, BuzzerCh);
+  ledcWriteTone(BUZZER, frequency);
   if (duration) {
     delay(duration);
     ESPNoTone();
@@ -283,8 +286,13 @@ void ESPTone(unsigned int frequency, unsigned long duration) {
 }
 
 void ESPNoTone() {
-  ledcDetachPin(BUZZER);
-  ledcWrite(BuzzerCh, 0);
+  ledcWrite(BUZZER, 0);
+  ledcDetach(BUZZER);
+
+  // ledcDetach() releases the pin completely. Without this, digitalWrite() in
+  // the pulse interrupt has no effect and the clicks stay silent after a tone.
+  pinMode(BUZZER, OUTPUT);
+  digitalWrite(BUZZER, LOW);
 }
 
 // ---------------------------------------------------------------------------

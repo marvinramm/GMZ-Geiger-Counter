@@ -99,11 +99,56 @@ data/                Shielding experiment: raw data and plot script
 docs/                Measurement documentation and images
 ```
 
-## Build and flash
+## Install the firmware
 
-There are currently no prebuilt binaries, so please build the firmware yourself.
+The compiled firmware for the **GMZ-06 PRO** is attached to the [latest release](../../releases/latest):
 
-Open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 2.0.x and the library *TFT_eSPI*. Connect the device by USB and upload the sketch. The display configuration comes from `build_opt.h` in the sketch folder. Settings, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
+| File | Use it for |
+|---|---|
+| `GeigerOS-v1.5.1-GMZ-06-PRO.bin` | **Update** by SD card, if GeigerOS is already on the device |
+| `GeigerOS-v1.5.1-GMZ-06-PRO_full.bin` | **First installation** by USB, if the device has never been flashed |
+
+These files are only for the PRO variant. For Lite and Lite+, [build the firmware yourself](#build-it-yourself).
+
+### Update with the SD card
+
+Your settings and the touch calibration are kept.
+
+1. Download `GeigerOS-v1.5.1-GMZ-06-PRO.bin` (**not** the `_full` file).
+2. Rename it to exactly `firmware.bin`. Windows may hide the file extension, so make sure it is not called `firmware.bin.bin`.
+3. Copy it to the top level of a FAT32-formatted micro SD card, not into a folder. If there is an old `firmware.bak` on the card, delete it. Otherwise GeigerOS 1.5.0 and earlier install the update again and again.
+4. Charge the battery or connect the USB cable, so the device doesn't lose power during the update.
+5. Switch the device off, insert the card and switch it on. The update starts by itself. The screen can stay dark in the meantime. **Don't switch the device off.**
+6. The device restarts when it is finished. The version is shown on the boot screen.
+
+The file on the card is renamed to `firmware.bak`, so it isn't installed again at the next start.
+
+### First installation by USB with the online flasher
+
+This needs no software, only **Chrome** or **Edge** on a computer. Firefox and Safari don't work.
+
+> [!WARNING]
+> The `_full` file erases the settings and the touch calibration. To update a working device, use the SD card.
+
+1. Download `GeigerOS-v1.5.1-GMZ-06-PRO_full.bin`.
+2. Connect the device directly to the computer with a USB **data** cable and switch it on. Avoid USB hubs, they can interrupt the connection.
+3. Open Espressif's online flasher: **<https://espressif.github.io/esptool-js/>**
+4. Under *Program*, keep the baud rate at 921600 and click **Connect**. Choose *CP210x USB to UART Bridge* in the list. The page then shows the chip as ESP32.
+5. Change **Flash Address** to `0x0` and select the downloaded file. Leave the other options as they are.
+6. Click **Program** and wait until the console reports that it is finished.
+7. Click **Disconnect** and switch the device off and on again. On the first start it asks you to touch the corners of the display for the calibration.
+
+| Problem | Solution |
+|---|---|
+| The device isn't in the list | Try another cable and USB port. If that doesn't help, install the [CP210x driver](https://www.silabs.com/developer-tools/usb-to-uart-bridge-vcp-drivers) |
+| *Connect* fails or the port is busy | Close other programs that use the port, e.g. the Arduino serial monitor |
+| The transfer stops | Connect the device without a hub and choose 115200 baud |
+| The device keeps restarting after an SD update | Remove the card and delete `firmware.bin` and `firmware.bak` from it |
+| The screen stays dark after flashing | Check that the address was `0x0` and that you used the `_full` file |
+
+## Build it yourself
+
+Open `firmware/GeigerOS/GeigerOS.ino` in the Arduino IDE with the ESP32 core 3.x and the library *TFT_eSPI*. Connect the device by USB and upload the sketch. The display configuration comes from `build_opt.h` in the sketch folder. Board settings, variants, the Bluetooth interface and the SD card files are described in [firmware/README.md](firmware/README.md).
 
 ## ⚠️ Safety and limitations
 

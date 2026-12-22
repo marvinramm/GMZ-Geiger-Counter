@@ -7,7 +7,7 @@ The source code in this repository does not contain these libraries (except the 
 | Component | Licence |
 |---|---|
 | [ESP32 Arduino core](https://github.com/espressif/arduino-esp32) | LGPL-2.1 or later |
-| [ESP-IDF and the libraries it contains (FreeRTOS, lwIP, Mbed TLS, Bluedroid, newlib and others)](https://github.com/espressif/esp-idf) | Apache-2.0; parts under MIT, BSD and similar licences, see the [list of Espressif](https://docs.espressif.com/projects/esp-idf/en/v4.4.7/esp32/COPYRIGHT.html) |
+| [ESP-IDF and the libraries it contains (FreeRTOS, lwIP, Mbed TLS, Bluedroid, newlib and others)](https://github.com/espressif/esp-idf) | Apache-2.0; parts under MIT, BSD and similar licences, see the [list of Espressif](https://docs.espressif.com/projects/esp-idf/en/v5.5.4/esp32/COPYRIGHT.html) |
 | [BLE library of the ESP32 core (ESP32 BLE Arduino)](https://github.com/nkolban/ESP32_BLE_Arduino) | Apache-2.0 |
 | [TFT_eSPI](https://github.com/Bodmer/TFT_eSPI) | BSD-2-Clause (FreeBSD), parts MIT and BSD by Adafruit |
 

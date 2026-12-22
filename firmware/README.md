@@ -1,6 +1,6 @@
 # GeigerOS firmware
 
-GeigerOS 1.5.1 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Arduino sketch for the ESP32 core 2.0.x.
+GeigerOS 1.5.1 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Arduino sketch for the ESP32 core 3.x.
 
 ## Source files
 
@@ -22,7 +22,7 @@ GeigerOS 1.5.1 runs on the **GMZ-06** (ESP32-D0WDQ6, 4 MB flash). It is an Ardui
 
 Arduino IDE 2 or arduino-cli with:
 
-- **ESP32 core 2.0.x** (tested with 2.0.17; the 3.x core changed the LEDC API)
+- **ESP32 core 3.x** (built with 3.3.10; the 2.0.x core has a different LEDC API and no longer works)
 - Library: **TFT_eSPI** ≥ 2.5 (Bodmer)
 - Board *ESP32 Dev Module*, CPU 240 MHz, flash 4 MB QIO 80 MHz,
   partition scheme **Minimal SPIFFS (1.9MB APP with OTA/190KB SPIFFS)**
@@ -49,7 +49,8 @@ core passes to every compiled file. If you change a display pin in `Pins.h`, cha
 
 ## Flashing
 
-There are currently no prebuilt binaries. After building:
+The ready-made firmware for the PRO variant and step-by-step instructions are in the [main README](../README.md#install-the-firmware).
+If you build it yourself:
 
 | Case | How |
 |---|---|

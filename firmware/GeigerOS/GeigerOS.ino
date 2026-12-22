@@ -6,7 +6,7 @@
 // Licensed under CC BY-NC-SA 4.0 (see LICENSE and LICENSING.md).
 // Commercial use only with the author's written permission.
 //
-// Build (Arduino IDE / arduino-cli, ESP32 core 2.0.x):
+// Build (Arduino IDE / arduino-cli, ESP32 core 3.x):
 //   Board:            ESP32 Dev Module
 //   CPU frequency:    240 MHz (WiFi/BT)
 //   Flash:            4 MB, QIO, 80 MHz

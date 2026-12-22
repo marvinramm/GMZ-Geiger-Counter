@@ -5,6 +5,7 @@
 #define DISPLAY_H
 
 #include <Arduino.h>
+#include <SPI.h>
 
 extern bool TimeFormat;
 extern int Language;
@@ -18,6 +19,7 @@ extern unsigned int QuickMenuPage;
 extern unsigned int TimedCountPage;
 extern unsigned int SettingsPage;
 
+extern SPIClass &DisplaySPI();
 extern void TFTInit();
 extern void TFTCalibrate();
 extern uint16_t calData[5];

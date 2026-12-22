@@ -53,7 +53,7 @@ void SDInit() {
     return;
   }
 
-  if (!SD.begin(SD_CS)) {
+  if (!SD.begin(SD_CS, DisplaySPI())) {
     Serial.println("Card Mount Failed");
     SDStat = 1;
     return;
@@ -107,6 +107,7 @@ void UpdateSDStat() {
     delay(300);  // Let the card settle in the socket
     SDInit();
   } else if (!cardInserted && (SDStat != 0)) {
+    SD.end();  // Otherwise the next card is not mounted again
     SDStat = 0;
   }
 }
@@ -119,12 +120,28 @@ void progressCallBack(size_t currSize, size_t totalSize) {
   Serial.printf("Update process at %u of %u bytes...\n", currSize, totalSize);
 }
 
-// Flashes /firmware.bin from the card and renames it to /firmware.bak
+// Renames /firmware.bin on the card to /firmware.bak and flashes it.
+// The file is renamed first: if it kept its name, the device would install it
+// again after every restart and never finish booting.
 void SearchForFirmware() {
   Serial.print(F("\nSearch for firmware.."));
-  File firmware = SD.open("/firmware.bin");
-  if (!firmware) {
+  if (!SD.exists("/firmware.bin")) {
     Serial.println(F("not found!"));
+    return;
+  }
+
+  // Renaming fails if the backup of an earlier update still exists
+  if (SD.exists("/firmware.bak")) {
+    SD.remove("/firmware.bak");
+  }
+  if (!SD.rename("/firmware.bin", "/firmware.bak")) {
+    Serial.println(F("found, but the file can't be renamed. Update skipped!"));
+    return;
+  }
+
+  File firmware = SD.open("/firmware.bak");
+  if (!firmware) {
+    Serial.println(F("found, but the file can't be opened. Update skipped!"));
     return;
   }
 
@@ -144,12 +161,6 @@ void SearchForFirmware() {
   }
 
   firmware.close();
-
-  if (SD.rename("/firmware.bin", "/firmware.bak")) {
-    Serial.println(F("Firmware file renamed"));
-  } else {
-    Serial.println(F("Firmware file rename error!"));
-  }
   delay(2000);
 
   ESP.restart();

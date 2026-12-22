@@ -122,6 +122,12 @@ unsigned int TimedCountTmpMillis;
 
 ////////////////////Code/////////////////////
 
+// The SD card is on the same SPI bus and has to use this object as well. Since
+// core 3.x, a second SPIClass on the bus stops it when it is started.
+SPIClass &DisplaySPI() {
+  return tft.getSPIinstance();
+}
+
 void TFTInit() {
   tft.init();
   tft.setRotation(0);
