@@ -15,6 +15,7 @@ The release workflows use the section of their version as release notes, see [do
 ### Factory test
 - The test "Display controller" is removed. It failed on working devices, because the display can't be read back on this board. The tester still judges the display by eye. Don't use the factory test of 2.0.0.
 - The display returns to full brightness after the test of the backlight.
+- The count of the internal tube starts again if the power button was tested before it was finished. Before, the factory test never ended then.
 
 ## [2.0.0] - 2026-12-23
 

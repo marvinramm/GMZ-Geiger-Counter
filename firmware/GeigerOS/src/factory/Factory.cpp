@@ -625,6 +625,14 @@ void begin() {
     automaticDone = true;
     storage::poll();
     cardHasFirmware = storage::state() == storage::State::Mounted && SD.exists("/firmware.gmz");
+    // The restart may have come during an automatic test, usually while the pulses of the tube were counted
+    bool unfinished = false;
+    for (int i = 0; i < AUTOMATIC; i++) {
+      if (states[i] != State::Open && states[i] != State::Running) continue;
+      states[i] = State::Open;
+      unfinished = true;
+    }
+    if (unfinished) startAutomatic();
     showList();
   } else if (!s.touch.valid()) {
     ui::runTouchCalibration(showStart);
