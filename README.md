@@ -9,6 +9,8 @@
   <img src="docs/images/gmz06_external_tube.jpg" alt="GMZ-06 board with an external tube on the BNC input" height="420">
 </p>
 
+<p align="center"><sub>Photos of the real device; the GeigerOS 2 screens were inserted afterwards from screenshots.</sub></p>
+
 The project started in 2020 as my **Jugend forscht** entry and won the **Berlin regional round 2021** together with the award for the **best interdisciplinary project**. In the following years the prototype grew into the GMZ-06 (*GMZ = Geiger-Müller-Zähler*), and **several devices were built and sold to a laboratory in Berlin-Buch**. Hardware, firmware (GeigerOS), housing and the Android app are my own work.
 
 ## Features (GMZ-06)
