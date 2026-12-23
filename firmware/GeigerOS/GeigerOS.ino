@@ -43,14 +43,10 @@ void setup() {
 #else
   device::begin();
   memory("device");
-  io::begin();
+  io::begin();  // also starts Bluetooth and Wi-Fi, on the other core during the start animation
   memory("io");
   ui::begin();
   memory("ui");
-  io::post([] {  // takes a moment, so it runs on the other core during the start animation
-    ble::begin();
-    memory("ble");
-  });
   board::enableResetButton(true);
   Serial.printf("\nGeigerOS %s, %s, %u\n", GEIGEROS_VERSION, GMZ_HW_MODEL, (unsigned)board::serialNumber());
 #endif

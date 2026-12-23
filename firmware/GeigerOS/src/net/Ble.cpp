@@ -4,6 +4,7 @@
 #include "Ble.h"
 
 #include <NimBLEDevice.h>
+#include <Preferences.h>
 #include <freertos/stream_buffer.h>
 
 #include "../app/Api.h"
@@ -26,6 +27,9 @@ static constexpr size_t MAX_MESSAGE = 2048;
 static constexpr uint16_t NONE = BLE_HS_CONN_HANDLE_NONE;
 static constexpr uint32_t PAIRING_TIME_MS = 60000;
 
+static SemaphoreHandle_t mutex = xSemaphoreCreateMutex();  // held while other tasks use the stack, so end() can't remove it
+static volatile bool running;
+static volatile int bonded;                   // the display also shows it while Bluetooth is paused
 static NimBLEServer *server;
 static NimBLECharacteristic *chInfo, *chLive, *chCommand, *chResponse, *chData;
 static volatile uint16_t client = NONE;       // the authenticated connection
@@ -41,8 +45,13 @@ static volatile uint32_t expected;            // next position
 static volatile bool draining;
 static uint32_t window;
 
+struct Lock {
+  Lock() { xSemaphoreTake(mutex, portMAX_DELAY); }
+  ~Lock() { xSemaphoreGive(mutex); }
+};
+
 static void startAdvertising() {
-  if (settings::get().ble) advertising = NimBLEDevice::getAdvertising()->start();
+  if (running && settings::get().ble) advertising = NimBLEDevice::getAdvertising()->start();
 }
 
 static String identityText() {
@@ -82,6 +91,7 @@ struct ServerEvents : NimBLEServerCallbacks {
     code = 0;
     if (c.isEncrypted() && c.isAuthenticated()) {
       client = c.getConnHandle();
+      bonded = NimBLEDevice::getNumBonds();
     } else {
       server->disconnect(c.getConnHandle());
     }
@@ -157,7 +167,15 @@ struct DataEvents : NimBLECharacteristicCallbacks {
 };
 
 void begin() {
-  NimBLEDevice::init(board::deviceName().c_str());
+  if (running) return;
+  if (!NimBLEDevice::init(board::deviceName().c_str())) {
+    NimBLEDevice::deinit(true);
+    return;  // the I/O task tries it again
+  }
+  static ServerEvents serverEvents;
+  static InfoEvents infoEvents;
+  static CommandEvents commandEvents;
+  static DataEvents dataEvents;
   NimBLEDevice::setMTU(512);
   NimBLEDevice::setSecurityAuth(true, true, true);  // bonding, protection against man in the middle, LE Secure Connections
   NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
@@ -165,7 +183,7 @@ void begin() {
   NimBLEDevice::setSecurityRespKey(BLE_SM_PAIR_KEY_DIST_ENC | BLE_SM_PAIR_KEY_DIST_ID);
 
   server = NimBLEDevice::createServer();
-  server->setCallbacks(new ServerEvents(), true);
+  server->setCallbacks(&serverEvents, false);
   server->advertiseOnDisconnect(false);
   NimBLEService *service = server->createService(GMZ_UUID("1"));
   using P = NIMBLE_PROPERTY;
@@ -174,9 +192,9 @@ void begin() {
   chCommand = service->createCharacteristic(GMZ_UUID("4"), P::WRITE | P::WRITE_ENC | P::WRITE_AUTHEN, 512);
   chResponse = service->createCharacteristic(GMZ_UUID("5"), P::NOTIFY, 512);
   chData = service->createCharacteristic(GMZ_UUID("6"), P::WRITE_NR | P::WRITE_ENC | P::WRITE_AUTHEN, 512);
-  chInfo->setCallbacks(new InfoEvents());
-  chCommand->setCallbacks(new CommandEvents());
-  chData->setCallbacks(new DataEvents());
+  chInfo->setCallbacks(&infoEvents);
+  chCommand->setCallbacks(&commandEvents);
+  chData->setCallbacks(&dataEvents);
   service->start();
   server->start();
 
@@ -184,10 +202,32 @@ void begin() {
   a->addServiceUUID(GMZ_UUID("1"));
   a->enableScanResponse(true);
   a->setName(board::deviceName().c_str());
+  bonded = NimBLEDevice::getNumBonds();
+  running = true;
   startAdvertising();
 }
 
+void end() {
+  if (!running) return;
+  running = false;
+  if (link != NONE) server->disconnect(link);
+  for (int i = 0; i < 50 && link != NONE; i++) delay(10);
+  Lock lock;
+  NimBLEDevice::deinit(true);
+  server = nullptr;
+  chInfo = chLive = chCommand = chResponse = chData = nullptr;
+  client = link = NONE;
+  code = 0;
+  advertising = false;
+  incoming = String();
+}
+
+bool active() {
+  return running;
+}
+
 void poll() {
+  if (!running) return;
   bool on = settings::get().ble;
   if (code && millis() - codeSince > PAIRING_TIME_MS) cancelPairing();
   if (on && !advertising && link == NONE) startAdvertising();
@@ -201,6 +241,10 @@ void poll() {
   if (stream && !updater::active()) endUpdate();
 }
 
+bool linked() {
+  return link != NONE;
+}
+
 bool connected() {
   return client != NONE;
 }
@@ -211,14 +255,22 @@ uint32_t pairingCode() {
 
 void cancelPairing() {
   code = 0;
-  if (link != NONE && client == NONE) server->disconnect(link);
+  Lock lock;
+  if (running && link != NONE && client == NONE) server->disconnect(link);
 }
 
 int bonds() {
-  return NimBLEDevice::getNumBonds();
+  return bonded;
 }
 
 void forgetAll() {
+  bonded = 0;
+  if (!running) {  // begin() reads the phones from there
+    Preferences p;
+    if (p.begin("nimble_bond", false)) p.clear();
+    p.end();
+    return;
+  }
   if (link != NONE) server->disconnect(link);
   delay(200);
   NimBLEDevice::deleteAllBonds();
@@ -226,13 +278,14 @@ void forgetAll() {
 
 int8_t rssi() {
   int8_t value = 0;
-  if (link == NONE || ble_gap_conn_rssi(link, &value)) return 0;
+  Lock lock;
+  if (!running || link == NONE || ble_gap_conn_rssi(link, &value)) return 0;
   return value;
 }
 
 void send(const String &json) {
   uint16_t handle = client;
-  if (handle == NONE) return;
+  if (!running || handle == NONE) return;
   uint16_t mtu = server->getPeerMTU(handle);
   size_t part = constrain((int)mtu - 4, 19, 500);  // 3 bytes ATT header, 1 byte for our framing
   uint8_t packet[501];
@@ -251,8 +304,9 @@ void send(const String &json) {
 }
 
 void sendLive(const uint8_t *data, size_t length) {
+  Lock lock;
   uint16_t handle = client;
-  if (handle != NONE && !updater::active()) chLive->notify(data, length, handle);
+  if (running && handle != NONE && !updater::active()) chLive->notify(data, length, handle);
 }
 
 PackageError beginUpdate(const PackageHeader &header, uint32_t &position) {

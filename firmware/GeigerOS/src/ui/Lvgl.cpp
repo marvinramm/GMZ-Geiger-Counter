@@ -191,7 +191,7 @@ static void createBuffers(int lines) {
   size_t size = panel::WIDTH * lines * 2;
   free(a);
   free(b);
-  a = heap_caps_malloc(size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  while (!(a = heap_caps_malloc(size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)) && size > panel::WIDTH * 4) size /= 2;
   b = heap_caps_malloc(size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   lv_display_set_buffers(display, a, b, size, LV_DISPLAY_RENDER_MODE_PARTIAL);
 }

@@ -13,7 +13,11 @@ namespace ble {
 
 static constexpr uint32_t UPDATE_WINDOW = 12288;  // bytes the app may send ahead
 
+// Only from the I/O task. Bluetooth and Wi-Fi together leave too little memory for the display, see Io.cpp.
 void begin();
+void end();              // disconnects the app and returns the memory
+bool active();
+bool linked();           // any connection, also during the pairing
 void poll();             // switches Bluetooth on or off according to the settings, called once per second
 bool connected();        // an authenticated app is connected
 uint32_t pairingCode();  // to be shown on the display, 0 = no pairing in progress

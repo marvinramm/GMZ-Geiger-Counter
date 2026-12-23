@@ -125,7 +125,7 @@ The same functions are available in a browser, without an app:
 2. Open `http://192.168.4.1` in the device's own network. In your network, use the address on the display or `http://gmz-<serial number>.local`.
 3. Enter the **6-digit PIN** that the device shows.
 
-The page comes from the device itself and needs no internet connection.
+The page comes from the device itself and needs no internet connection. Bluetooth pauses while Wi-Fi is on, so switch off Wi-Fi again to use the app.
 
 ## Calibrate an external tube
 

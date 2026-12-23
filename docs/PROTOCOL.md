@@ -138,6 +138,9 @@ Events from the device:
 
 ## Wi-Fi
 
+Bluetooth pauses while Wi-Fi is on, because the memory isn't enough for both. A connected app stays connected until a browser opens the first
+connection, or until less than 12 KB of memory are free. Then the device ends the connection and doesn't advertise until Wi-Fi is off again.
+
 The web interface is served at `http://192.168.4.1` in the device's own network, otherwise at the address shown on the display and at
 `http://gmz-<sn>.local`. Everything apart from the page itself needs a login:
 

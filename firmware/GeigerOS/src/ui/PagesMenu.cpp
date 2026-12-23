@@ -296,14 +296,14 @@ void openBluetooth() {
     lv_obj_set_style_pad_row(c2, 10, 0);
     lv_obj_set_flex_align(c2, LV_FLEX_ALIGN_START, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_set_style_text_color(icon(c2, ICON_PHONE), accentLight(), 0);
-    lv_obj_t *t = paragraph(c2, T(S::BleInfo));
+    lv_obj_t *t = paragraph(c2, T(s.wifi ? S::BlePaused : S::BleInfo));
     lv_obj_set_style_text_align(t, LV_TEXT_ALIGN_CENTER, 0);
     label(c2, board::deviceName().c_str(), &font_title);
     wide(button(page, ICON_TRASH, T(S::ForgetPhones), Kind::Plain, [] {
       ask(S::ForgetPhones, S::ForgetPhones, S::Ok, Kind::Danger, [] { io::post(ble::forgetAll); });
     }));
     setUpdate([=] {
-      setText(state, T(ble::connected() ? S::Connected : S::NotConnected));
+      setText(state, T(ble::connected() ? S::Connected : ble::active() ? S::NotConnected : S::Paused));
       setColor(state, ble::connected() ? rgb(GOOD) : rgb(TEXT));
       setText(phones, String(ble::bonds()));
     });
@@ -556,7 +556,7 @@ void buildMenu(lv_obj_t *page) {
   gfx::setScrollArea(list);
   setUpdate([=] {
     Settings n = settings::get();
-    setText(ble, T(!n.ble ? S::Off : ble::connected() ? S::Connected : S::On));
+    setText(ble, T(!n.ble ? S::Off : ble::connected() ? S::Connected : ble::active() ? S::On : S::Paused));
     setText(wifi, n.wifi == 0 ? String(T(S::Off)) : web::address().length() ? web::address() : String(T(S::Connecting)));
   });
 }

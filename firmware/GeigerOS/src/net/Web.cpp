@@ -11,11 +11,13 @@
 #include <lwip/udp.h>
 
 #include "../app/Api.h"
+#include "../app/Io.h"
 #include "../app/Settings.h"
 #include "../app/Updater.h"
 #include "../hal/Board.h"
 #include "../hal/Storage.h"
 #include "../ui/Lvgl.h"
+#include "Ble.h"
 #if __has_include("WebPage.h")
 #include "WebPage.h"
 #else
@@ -43,6 +45,7 @@ static SemaphoreHandle_t mutex = xSemaphoreCreateMutex();
 static uint32_t appliedVersion;
 static uint8_t appliedMode;
 static String appliedSsid, appliedPass;
+static volatile bool browserSeen;
 static uint32_t loginPin;
 static volatile uint32_t pinRequested;  // time, 0 = nobody is waiting
 static uint8_t wrongPins;
@@ -330,6 +333,14 @@ static esp_err_t onUnknown(httpd_req_t *r, httpd_err_code_t) {
   return ESP_FAIL;
 }
 
+// The first browser needs the memory of Bluetooth, so the answer waits until the I/O task has switched it off
+static esp_err_t onOpen(httpd_handle_t, int) {
+  browserSeen = true;
+  if (ble::active()) io::post([] {});  // wakes the task
+  for (int i = 0; i < 300 && ble::active(); i++) delay(10);
+  return ESP_OK;
+}
+
 static void onClose(httpd_handle_t, int socket) {
   {
     Lock lock;
@@ -395,6 +406,7 @@ static void startServer() {
   c.stack_size = 6144;
   c.max_open_sockets = 6;
   c.lru_purge_enable = true;
+  c.open_fn = onOpen;
   c.close_fn = onClose;
   c.core_id = 0;
   c.recv_wait_timeout = 5;
@@ -422,6 +434,7 @@ static void stop() {
     for (Client &c : list) c = Client();
   }
   pinRequested = 0;
+  browserSeen = false;
   if (dns) stopDns();
   if (appliedMode == 2) MDNS.end();
   WiFi.softAPdisconnect(true);
@@ -467,9 +480,22 @@ void poll() {
   appliedSsid = ssid;
   appliedPass = pass;
   if (s.wifi) {
-    gfx::setCompact(true);
+    gfx::setCompact(ble::active());
     start(s);
   } else gfx::setCompact(false);
+}
+
+bool wanted() {
+  Settings s = settings::get();
+  return s.wifi == 1 || (s.wifi == 2 && s.ssid.length());
+}
+
+bool active() {
+  return appliedMode != 0;
+}
+
+bool visited() {
+  return browserSeen;
 }
 
 void suspend() {

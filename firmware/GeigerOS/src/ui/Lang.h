@@ -109,6 +109,8 @@
   X(Time12, "12-hour clock", "12-Stunden-Uhr", "Format 12 heures", "Formato 12 horas", "Formato 12 ore", "12-uursklok") \
   X(Bluetooth, "Bluetooth", "Bluetooth", "Bluetooth", "Bluetooth", "Bluetooth", "Bluetooth") \
   X(BleInfo, "Open the app GMZ Connect and choose this device:", "Öffne die App GMZ Connect und wähle dieses Gerät:", "Ouvrez l'appli GMZ Connect et choisissez cet appareil :", "Abre la app GMZ Connect y elige este aparato:", "Apri l'app GMZ Connect e scegli questo dispositivo:", "Open de app GMZ Connect en kies dit apparaat:") \
+  X(BlePaused, "Bluetooth pauses while Wi-Fi is on. Switch off Wi-Fi to use the app:", "Bluetooth pausiert, solange WLAN an ist. Schalte WLAN aus, um die App zu nutzen:", "Le Bluetooth est en pause tant que le Wi-Fi est actif. Désactivez le Wi-Fi pour utiliser l'appli :", "El Bluetooth se pausa mientras el Wi-Fi está activo. Apaga el Wi-Fi para usar la app:", "Il Bluetooth è in pausa finché il Wi-Fi è attivo. Disattiva il Wi-Fi per usare l'app:", "Bluetooth pauzeert zolang wifi aan is. Zet wifi uit om de app te gebruiken:") \
+  X(Paused, "Paused", "Pausiert", "En pause", "En pausa", "In pausa", "Gepauzeerd") \
   X(Connected, "Connected", "Verbunden", "Connecté", "Conectado", "Connesso", "Verbonden") \
   X(NotConnected, "Not connected", "Nicht verbunden", "Non connecté", "No conectado", "Non connesso", "Niet verbonden") \
   X(PairedPhones, "Paired phones", "Gekoppelte Handys", "Téléphones associés", "Móviles vinculados", "Telefoni associati", "Gekoppelde telefoons") \

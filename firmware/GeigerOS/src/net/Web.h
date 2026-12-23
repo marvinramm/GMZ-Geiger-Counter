@@ -14,6 +14,9 @@ void suspend();     // frees the memory of Wi-Fi until the next poll(), only fro
 String apName();
 String address();   // IP address, empty if there is no connection
 String url();
+bool wanted();   // according to the settings
+bool active();   // Wi-Fi is on
+bool visited();  // a browser has opened a connection since then
 bool running();
 int clients();      // logged-in browsers
 uint32_t pin();     // to be shown when a browser wants to log in, 0 = nobody is waiting
