@@ -23,7 +23,6 @@ static Status current;
 static PackageHeader package;
 static const esp_partition_t *target;
 static esp_ota_handle_t handle;
-static mbedtls_sha256_context sha;
 static bool opened;
 static volatile bool running;
 static volatile uint32_t lastData;
@@ -36,10 +35,7 @@ struct Lock {
 };
 
 static void close() {
-  if (opened) {
-    esp_ota_abort(handle);
-    mbedtls_sha256_free(&sha);
-  }
+  if (opened) esp_ota_abort(handle);
   opened = false;
   running = false;
 }
@@ -98,8 +94,6 @@ PackageError begin(const PackageHeader &header, Source source, uint32_t &positio
 #endif
     return fail(PackageError::FlashError);
   }
-  mbedtls_sha256_init(&sha);
-  mbedtls_sha256_starts(&sha, 0);
   opened = true;
   package = header;
   current.state = State::Receiving;
@@ -115,22 +109,37 @@ PackageError write(const uint8_t *data, size_t length) {
   if (!running) return current.error == PackageError::None ? PackageError::Interrupted : current.error;
   if (length > current.size - current.position) return fail(PackageError::TooBig);
   if (esp_ota_write(handle, data, length) != ESP_OK) return fail(PackageError::FlashError);
-  mbedtls_sha256_update(&sha, data, length);
   current.position += length;
   lastData = millis();
   return PackageError::None;
+}
+
+// Checks what is really stored, not what was received
+static bool hashOfFlash(uint8_t *digest) {
+  uint8_t *block = (uint8_t *)malloc(4096);
+  if (!block) return false;
+  mbedtls_sha256_context c;
+  mbedtls_sha256_init(&c);
+  mbedtls_sha256_starts(&c, 0);
+  bool ok = true;
+  for (uint32_t at = 0; ok && at < current.size; at += 4096) {
+    size_t n = min<uint32_t>(4096, current.size - at);
+    ok = esp_partition_read(target, at, block, n) == ESP_OK;
+    mbedtls_sha256_update(&c, block, n);
+  }
+  mbedtls_sha256_finish(&c, digest);
+  mbedtls_sha256_free(&c);
+  free(block);
+  return ok;
 }
 
 PackageError finish() {
   Lock lock;
   if (!running) return PackageError::Interrupted;
   if (current.position != current.size) return fail(PackageError::Interrupted);
-  uint8_t digest[32];
-  mbedtls_sha256_finish(&sha, digest);
-  if (memcmp(digest, package.sha256, 32)) return fail(PackageError::BadChecksum);
-  mbedtls_sha256_free(&sha);
   opened = false;  // esp_ota_end() releases the handle even if it fails
-  if (esp_ota_end(handle) != ESP_OK) return fail(PackageError::BadChecksum);
+  uint8_t digest[32];
+  if (esp_ota_end(handle) != ESP_OK || !hashOfFlash(digest) || memcmp(digest, package.sha256, 32)) return fail(PackageError::BadChecksum);
   if (esp_ota_set_boot_partition(target) != ESP_OK) return fail(PackageError::FlashError);
   running = false;
   current.state = State::Done;

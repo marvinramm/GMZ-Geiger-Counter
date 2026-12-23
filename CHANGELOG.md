@@ -11,6 +11,7 @@ The release workflows use the section of their version as release notes, see [do
 
 ### Changed
 - Bluetooth pauses while Wi-Fi is on and returns by itself afterwards. An app that is already connected stays connected until a browser opens the web interface.
+- After an update the device checks the checksum of what is stored in the flash, not only of the received data.
 
 ### Factory test
 - The test "Display controller" is removed. It failed on working devices, because the display can't be read back on this board. The tester still judges the display by eye. Don't use the factory test of 2.0.0.
