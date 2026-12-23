@@ -235,6 +235,7 @@ static void result(Test t, State s, const String &detail = String()) {
     states[t] = s;
   } else finish(t, s == State::Passed, detail);
   nextManual(t);
+  board::backlight(100);  // the test of the backlight ends at any brightness
 }
 
 // The question at the end of a test that only a person can judge
@@ -503,7 +504,7 @@ static void showInstall() {
 }
 
 static void showList() {
-  board::backlight(90);
+  board::backlight(100);
   board::setHighVoltage(400);
   board::enableResetButton(false);
   lv_obj_t *p = newPage(nullptr);
@@ -606,7 +607,7 @@ void begin() {
   format::configure(0, s.language);
   theme::begin();
   lv_obj_set_style_bg_color(lv_screen_active(), rgb(BACKGROUND), 0);
-  board::backlight(90);
+  board::backlight(100);
   static TaskHandle_t none;
   xTaskCreatePinnedToCore([](void *) {
     for (;;) ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
