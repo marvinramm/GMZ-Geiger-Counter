@@ -876,6 +876,7 @@ const link = {
       await loadSettings();
       await loadInfo();
       S.hour = (await this.cmd('history')).cpm || [];
+      await refill();
     } catch (e) {
       if (e.code === 'offline' || !S.set) return this.drop();
     }
@@ -929,8 +930,29 @@ async function setKey(key, value) {
   emit('sync');
 }
 
+// Phones pause their Wi-Fi now and then, and live values get lost or arrive all at once. The device has the last
+// two minutes without gaps.
+let refilling;
+async function refill() {
+  clearTimeout(refilling);
+  refilling = 0;
+  const v = (await link.cmd('history', { sec: true }).catch(() => ({}))).sec || [], start = Date.now() - v.length * 1000;
+  if (!v.length) return;
+  let i = seconds.findIndex(s => s.t > start);
+  if (i < 0) i = seconds.length;
+  const old = seconds.splice(i), f = perCpm();
+  let k = 0;
+  v.forEach((cpm, n) => {
+    const t = start + (n + 1) * 1000;
+    while (k < old.length - 1 && old[k].t < t) k++;
+    seconds.push({ t, cpm, err: old.length ? old[k].err : S.live ? S.live.err : null, rate: cpm * f });
+  });
+}
+
 function live(l) {
   l.t = Date.now();
+  const last = seconds[seconds.length - 1];
+  if (!refilling && last && l.t - last.t > 2500) refilling = setTimeout(refill, 1500);  // the late values come first
   S.live = l;
   seconds.push({ t: l.t, cpm: l.cpm, err: l.err, rate: l.rate });
   if (seconds.length > 400) seconds.splice(0, 60);
@@ -1256,6 +1278,7 @@ if (DEMO) for (let i = 340; i > 0; i--) {  // the last minutes
   const n = poisson(simCps());
   sim.ring = [...sim.ring, n].slice(-60);
   const a = sim.ring.reduce((x, y) => x + y, 0), cpm = a * 60 / sim.ring.length;
+  sim.sec = [...sim.sec || [], cpm].slice(-120);
   if (i < 280) seconds.push({ t: Date.now() - i * 1000, cpm, err: a ? 1 / Math.sqrt(a) : 1, rate: cpm * simFactor() });
 }
 
@@ -1286,6 +1309,7 @@ class Demo {
     const sum = s.ring.reduce((a, b) => a + b, 0), cpm = sum * 60 / s.ring.length, r = cpm * f;
     s.dose += n * f / 60;
     s.max = Math.max(s.max, r);
+    s.sec = [...s.sec, cpm].slice(-120);
     const c = s.cnt, k = s.cal;
     if (c.state === 'running') {
       c.s += s.x;
@@ -1339,7 +1363,7 @@ class Demo {
       case 'info': return { ...s.id(), uptime: s.up, cycles: 12.4, heap: 142e3 + Math.random() * 9e3 | 0, heapMin: 118432, cpu0: 21 + Math.random() * 14 | 0, cpu1: 38 + Math.random() * 22 | 0, sd: s.sd, sdMB: 30436, sdUsed: 212,
         vbat: 4.02, ip: '192.168.4.1', rssi: 0, time: localNow(), tested: true, tubes: ['SBM-20', 'SBM-19 / STS-6', '15 mm (type B)', 'Ludlum 44-9', 'Custom'] };
       case 'reset': return void (s[m.what] = 0);
-      case 'history': return { cpm: Array.from({ length: 60 }, (x, i) => poisson(simCps() * 60 * (1 + .25 * Math.sin(i / 9)))) };
+      case 'history': return m.sec ? { sec: s.sec } : { cpm: Array.from({ length: 60 }, (x, i) => poisson(simCps() * 60 * (1 + .25 * Math.sin(i / 9)))) };
       case 'count.start': s.cnt = { state: 'running', min: m.min, s: 0, counts: 0, cpm: 0, err: 1, rate: 0, file: m.sd ? 'TimingCount000008.txt' : '' };
         if (m.sd) s.files.push({ name: s.cnt.file, size: m.min * 1100 });
         return;
@@ -1718,9 +1742,9 @@ VIEWS.live = () => {
     } else {
       // Starts with one minute and grows to five
       const m = clamp(Math.ceil((now - (seconds.length ? seconds[0].t : now)) / 6e4), 1, 5), x0 = now - m * 6e4;
-      c.set({ now: 1, gap: 3500, x0, x1: now, p: seconds.filter(s => s.t > x0).map(s => [s.t, s.cpm, s.cpm * Math.min(1, s.err), s.rate]), min: 10,
+      c.set({ now: 1, gap: 3500, x0, x1: now, p: seconds.filter(s => s.t > x0).map(s => [s.t, s.cpm, s.err == null ? null : s.cpm * Math.min(1, s.err), s.rate]), min: 10,
         ticks: [5, 4, 3, 2, 1, 0].filter(i => i <= m).map(i => now - i * 6e4), tick: x => x < now ? num(Math.round((x - now) / 6e4)) + ' min' : t('nowX'),
-        tip: p => [num(p[1]) + ' CPM ± ' + num(p[2]), rate(p[3])] });
+        tip: p => [num(p[1]) + ' CPM' + (p[2] == null ? '' : ' ± ' + num(p[2])), rate(p[3])] });
     }
   }
   face();

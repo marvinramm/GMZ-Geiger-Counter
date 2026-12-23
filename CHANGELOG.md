@@ -7,6 +7,7 @@ The release workflows use the section of their version as release notes, see [do
 
 ### Fixed
 - The device no longer crashes when a browser opens the web interface. Wi-Fi and Bluetooth together left too little memory for the display.
+- The CPM chart of the web interface no longer has gaps when the phone pauses its Wi-Fi for a moment. The page gets the missing seconds from the device, also after it is opened again.
 
 ### Changed
 - Bluetooth pauses while Wi-Fi is on and returns by itself afterwards. An app that is already connected stays connected until a browser opens the web interface.

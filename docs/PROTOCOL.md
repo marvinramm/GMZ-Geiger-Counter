@@ -75,7 +75,7 @@ Answer: `{"id":7,"ok":true,…}` or `{"id":7,"ok":false,"err":"range"}`.
 | `set` | `key`, `value` | changes one setting |
 | `time` | `t` (local time, seconds since 1970) | sets the clock |
 | `reset` | `what`: `dose`, `max`, `counts` | clears values |
-| `history` | – | `cpm`: mean CPM of up to 60 past minutes, oldest first |
+| `history` | `sec` (optional) | `cpm`: mean CPM of up to 60 past minutes, oldest first. With `sec` = `true` instead `sec`: the CPM in each of up to 120 past seconds |
 | `count.start` | `min` (1–995), `sd` | starts a timed count, with a log on the SD card if `sd` is `true` |
 | `count.stop` | – | stops it |
 | `count.get` | – | `state` (`idle`, `running`, `done`), `min`, `s` elapsed, `counts`, `cpm`, `err` (relative, 1 σ), `rate` in µSv/h, `file` |

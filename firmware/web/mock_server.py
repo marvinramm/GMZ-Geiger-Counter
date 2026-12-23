@@ -96,6 +96,7 @@ class Device:
         """State after switching on."""
         self.boot, self.offset = time.time(), 0
         self.counts, self.dose, self.max, self.alarm = 0, 0.0, 0.0, False
+        self.seconds = []
         self.ring, self.minutes = [], [poisson(self.cps() * 60) for _ in range(25)]
         self.count = {"state": "idle", "min": 0, "s": 0, "counts": 0, "cpm": 0, "err": 1, "rate": 0, "file": ""}
         self.cal = {"state": "idle", "why": "", "progress": 0, "left": 0, "int": 0, "ext": 0, "factor": 0, "err": 1}
@@ -126,6 +127,7 @@ class Device:
         self.ring = (self.ring + [n])[-60:]
         self.counts += n
         cpm = sum(self.ring) * 60 / len(self.ring)
+        self.seconds = (self.seconds + [round(cpm, 1)])[-120:]
         rate = cpm * f
         self.dose += n * f / 60
         if len(self.ring) > 5:
@@ -304,7 +306,7 @@ class Device:
         setattr(self, what, 0)
 
     def do_history(self, m):
-        return {"cpm": self.minutes[-60:]}
+        return {"sec": self.seconds} if m.get("sec") else {"cpm": self.minutes[-60:]}
 
     def do_count_start(self, m):
         if not isinstance(m.get("min"), int) or not 1 <= m["min"] <= 995:

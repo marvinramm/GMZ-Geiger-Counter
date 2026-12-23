@@ -119,10 +119,11 @@ static const char *execute(const char *cmd, JsonObjectConst in, JsonObject out, 
     return nullptr;
   }
   if (is("history")) {
-    float *cpm = (float *)malloc(device::MINUTES * sizeof(float));
+    bool seconds = in["sec"] | false;
+    float *cpm = (float *)malloc((seconds ? device::SECONDS : device::MINUTES) * sizeof(float));
     if (!cpm) return "memory";
-    int n = device::minutesHistory(cpm);
-    JsonArray a = out["cpm"].to<JsonArray>();
+    int n = seconds ? device::secondsHistory(cpm) : device::minutesHistory(cpm);
+    JsonArray a = out[seconds ? "sec" : "cpm"].to<JsonArray>();
     for (int i = 0; i < n; i++) a.add(lroundf(cpm[i] * 10) / 10.0);
     free(cpm);
     return nullptr;
