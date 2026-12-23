@@ -5,7 +5,7 @@
 **Handheld Geiger–Müller counter with an ESP32, a 3.95" touch display, an internal and an external counter tube, dose calculation, SD logging, an Android app and a web interface – designed, built and programmed from scratch over three hardware generations.**
 
 <p align="center">
-  <img src="docs/images/gmz06_device.jpg" alt="GMZ-06 in its housing" height="420">
+  <img src="docs/images/gmz06_device.png" alt="GMZ-06 in its housing" height="420">
   <img src="docs/images/gmz06_external_tube.jpg" alt="GMZ-06 board with an external tube on the BNC input" height="420">
 </p>
 
